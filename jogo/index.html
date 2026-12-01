@@ -24,7 +24,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--navy);color:var(--ink);font-family:var(--font)}
 body{display:flex;justify-content:center}
-#app{width:100%;max-width:480px;min-height:100vh;padding:16px 16px 40px;display:flex;flex-direction:column;gap:14px}
+#app{width:100%;max-width:560px;min-height:100vh;padding:16px 16px 40px;display:flex;flex-direction:column;gap:14px}
 h1,h2,h3,p{margin:0}
 h1{font-size:34px;line-height:1.1;font-weight:800;text-wrap:balance}
 h2{font-size:22px;line-height:1.2;font-weight:700;text-wrap:balance}
@@ -44,7 +44,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .hud div{background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .hud small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}
 .hud b{font-size:15px;font-variant-numeric:tabular-nums}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:17px}
 td{padding:8px 0;border-bottom:1px solid var(--line)}
 td:last-child{text-align:right;font-weight:600}
 tr.total td{border-bottom:0;font-weight:800;color:var(--gold)}
@@ -53,7 +53,9 @@ tr.total td{border-bottom:0;font-weight:800;color:var(--gold)}
 .chip.f{background:var(--navy3);color:var(--ink)}
 .chip.m{background:#2D5DA8;color:#fff}
 .chip.d{background:var(--gold);color:var(--navy)}
-.q{font-size:18px;line-height:1.5}
+.q{font-size:20px;line-height:1.5}
+.qd{font-size:18px;line-height:1.6;color:var(--ink)}
+.qd b,.qd strong{color:var(--gold)}
 .data{font-size:13px;color:var(--mute);line-height:1.5}
 label{font-size:13px;font-weight:600;color:var(--mute)}
 input{font-family:inherit;font-size:22px;font-weight:700;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--navy);color:var(--ink);width:100%;font-variant-numeric:tabular-nums}
@@ -63,7 +65,7 @@ input{font-family:inherit;font-size:22px;font-weight:700;padding:12px 14px;borde
 .res.ok{border-color:var(--ok);background:rgba(63,191,138,.12)}
 .res.no{border-color:var(--bad);background:rgba(240,112,95,.12)}
 .res b.v{font-size:20px}
-.step{background:var(--navy);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;line-height:1.55}
+.step{background:var(--navy);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:17px;line-height:1.6}
 .step em{font-style:normal;color:var(--gold);font-weight:700}
 .event{background:var(--navy);border:2px solid var(--gold);border-radius:16px;overflow:hidden}
 .event .top{background:var(--gold);color:var(--navy);font-weight:800;font-size:13px;letter-spacing:.08em;padding:10px 14px;display:flex;justify-content:space-between}
@@ -487,7 +489,7 @@ function question() {
   const expl = done ? `<div class="card"><h3>Passo a passo</h3>${q.steps.map(s => `<div class="step">${s}</div>`).join('')}<h3>Macete</h3><div class="step">${q.tip}</div></div>` : '';
   el(`${hud()}
   <div class="lvl"><h3>${P.name} · ${LEVELS[S.lv]} · ${S.qi + 1} de 2</h3><span class="chip ${LVL[q.lv]}">${LVLN[q.lv]} · ${q.lv + 1} pt</span></div>
-  <div class="card"><p class="q">${q.q}</p>${q.data ? `<div class="data">${q.data}</div>` : ''}</div>
+  <div class="card"><p class="q">${q.q}</p>${q.data ? `<div class="qd">${q.data}</div>` : ''}</div>
   ${S.ph === 4 ? '<p class="data">Valores de 2026: INSS (Portaria Interministerial MPS/MF nº 13/2026), imposto de renda (Lei 15.270/2025) e salário mínimo de R$ 1.621,00 (Decreto 12.797/2025). Confira sempre as tabelas atualizadas antes de decidir na vida real.</p>' : ''}
   ${done ? '' : `<form id="f" class="card" novalidate><label for="a">Sua resposta (em ${q.unit})</label>
     <div class="row"><input id="a" inputmode="decimal" autocomplete="off" data-focus placeholder="0"><span class="unit">${q.unit}</span></div>
