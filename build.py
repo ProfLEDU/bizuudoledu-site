@@ -24,7 +24,7 @@ boot=r'''
 const app = new Component();
 const tpl = document.getElementById('tpl');
 const root = document.getElementById('app');
-const TABS = ['inicio', 'agenda', 'sim', 'jogo', 'cursos', 'apostilas'];
+const TABS = ['inicio', 'agenda', 'sim', 'bizus', 'jogo', 'cursos', 'apostilas'];
 const get = (scope, path) => path === 'true' ? true : path === 'false' ? false : path.split('.').reduce((o, k) => (o == null ? o : o[k]), scope);
 const WHOLE = /^\{\{\s*([\w.]+)\s*\}\}$/;
 const fill = (s, scope) => s.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, p) => { const v = get(scope, p); return v == null ? '' : String(v); });

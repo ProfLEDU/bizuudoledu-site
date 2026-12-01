@@ -77,6 +77,17 @@ button{font-family:inherit;cursor:pointer}
 </sc-for>
 </div>
 </section>
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 28px; font-weight: 800">Vídeos do canal</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px">
+<sc-for list="{{ videoList }}" as="v" hint-placeholder-count="5">
+<div style="background: #FFFFFF; border: 1px solid #D5DCE8; border-top: 6px solid #0B1F3A; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 800; line-height: 1.35">{{ v.title }}</h3>
+<a href="{{ v.url }}" target="_blank" rel="noopener" aria-label="{{ v.aria }}" style="min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: 8px; background: #F2B705; color: #0B1F3A; font-size: 14px; font-weight: 800; text-decoration: none"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>Assistir no YouTube</a>
+</div>
+</sc-for>
+</div>
+</section>
 
 <section style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-size: 24px; font-weight: 800">Próximas datas</h2>
@@ -165,6 +176,9 @@ button{font-family:inherit;cursor:pointer}
 <strong>De onde vem</strong><span>{{ why }}</span>
 <strong>Passo a passo</strong><span style="white-space: pre-line">{{ steps }}</span>
 <strong>Bizuu de prova</strong><span>{{ tip }}</span>
+<sc-if value="{{ hasVideo }}" hint-placeholder-val="{{ false }}">
+<a href="{{ videoUrl }}" target="_blank" rel="noopener" style="min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: 8px; background: #F2B705; color: #0B1F3A; font-size: 14px; font-weight: 800; text-decoration: none"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>{{ videoLabel }}</a>
+</sc-if>
 </div>
 </sc-if>
 <button type="button" onClick="{{ next }}" style="min-height: 48px; border: none; border-radius: 8px; background: #0B1F3A; color: #FFFFFF; font-size: 15px; font-weight: 800">{{ nextLabel }}</button>
@@ -346,6 +360,43 @@ button{font-family:inherit;cursor:pointer}
 </main>
 </sc-if>
 
+<sc-if value="{{ isBizus }}" hint-placeholder-val="{{ false }}">
+<main style="max-width: 1140px; margin: 0 auto; padding: 40px 20px 56px; display: flex; flex-direction: column; gap: 22px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 900">Curiosidades e Bizus</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #3B4A66">Resolva mais rápido e entenda por que funciona. Escolha um cartão, veja a demonstração e aceite o desafio.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ curFilters }}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; border: 2px solid #0B1F3A; background: {{ o.bg }}; color: {{ o.fg }}">{{ o.label }}</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; align-items: start">
+<sc-for list="{{ curCards }}" as="k" hint-placeholder-count="3">
+<article style="background: #FFFFFF; border: 1px solid #D5DCE8; border-top: 6px solid {{ k.stripe }}; border-radius: 14px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #3B4A66">{{ k.kind }}</span>
+<h2 style="margin: 0; font-size: 20px; font-weight: 900; line-height: 1.3">{{ k.title }}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3B4A66">{{ k.text }}</p>
+<p style="margin: 0; background: #F4F6FA; border-radius: 8px; padding: 12px; font-size: 15px; line-height: 1.6; font-weight: 700">{{ k.example }}</p>
+<sc-if value="{{ k.isOdd }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: center"><svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Quadrado de 5 por 5 montado com faixas em L de 1, 3, 5, 7 e 9 quadradinhos"><rect x="1" y="129" width="30" height="30" rx="4" fill="#0B1F3A"></rect><rect x="1" y="97" width="30" height="30" rx="4" fill="#F2B705"></rect><rect x="1" y="65" width="30" height="30" rx="4" fill="#5B7DB1"></rect><rect x="1" y="33" width="30" height="30" rx="4" fill="#9CC3A0"></rect><rect x="1" y="1" width="30" height="30" rx="4" fill="#E08A5B"></rect><rect x="33" y="129" width="30" height="30" rx="4" fill="#F2B705"></rect><rect x="33" y="97" width="30" height="30" rx="4" fill="#F2B705"></rect><rect x="33" y="65" width="30" height="30" rx="4" fill="#5B7DB1"></rect><rect x="33" y="33" width="30" height="30" rx="4" fill="#9CC3A0"></rect><rect x="33" y="1" width="30" height="30" rx="4" fill="#E08A5B"></rect><rect x="65" y="129" width="30" height="30" rx="4" fill="#5B7DB1"></rect><rect x="65" y="97" width="30" height="30" rx="4" fill="#5B7DB1"></rect><rect x="65" y="65" width="30" height="30" rx="4" fill="#5B7DB1"></rect><rect x="65" y="33" width="30" height="30" rx="4" fill="#9CC3A0"></rect><rect x="65" y="1" width="30" height="30" rx="4" fill="#E08A5B"></rect><rect x="97" y="129" width="30" height="30" rx="4" fill="#9CC3A0"></rect><rect x="97" y="97" width="30" height="30" rx="4" fill="#9CC3A0"></rect><rect x="97" y="65" width="30" height="30" rx="4" fill="#9CC3A0"></rect><rect x="97" y="33" width="30" height="30" rx="4" fill="#9CC3A0"></rect><rect x="97" y="1" width="30" height="30" rx="4" fill="#E08A5B"></rect><rect x="129" y="129" width="30" height="30" rx="4" fill="#E08A5B"></rect><rect x="129" y="97" width="30" height="30" rx="4" fill="#E08A5B"></rect><rect x="129" y="65" width="30" height="30" rx="4" fill="#E08A5B"></rect><rect x="129" y="33" width="30" height="30" rx="4" fill="#E08A5B"></rect><rect x="129" y="1" width="30" height="30" rx="4" fill="#E08A5B"></rect></svg></div>
+</sc-if>
+<button type="button" onClick="{{ k.toggleProof }}" aria-expanded="{{ k.proofOn }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; border: 2px solid #0B1F3A; background: #FFFFFF; color: #0B1F3A">{{ k.proofLabel }}</button>
+<sc-if value="{{ k.proofOn }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; white-space: pre-line; border-left: 4px solid #F2B705; padding-left: 12px; font-size: 15px; line-height: 1.7">{{ k.proof }}</p>
+</sc-if>
+<sc-if value="{{ k.hasVideo }}" hint-placeholder-val="{{ false }}">
+<a href="{{ k.videoUrl }}" target="_blank" rel="noopener" style="min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: 8px; background: #F2B705; color: #0B1F3A; font-size: 14px; font-weight: 800; text-decoration: none"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>{{ k.videoLabel }}</a>
+</sc-if>
+<p style="margin: 0; font-size: 15px; line-height: 1.6"><strong>Sua vez:</strong> {{ k.ask }}</p>
+<button type="button" onClick="{{ k.toggleAnswer }}" aria-expanded="{{ k.answerOn }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; border: none; background: #0B1F3A; color: #FFFFFF">{{ k.answerLabel }}</button>
+<sc-if value="{{ k.answerOn }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; background: #E3F4E9; border: 1px solid #176B3A; border-radius: 8px; padding: 12px; font-size: 15px; line-height: 1.6; font-weight: 700">{{ k.answer }}</p>
+</sc-if>
+</article>
+</sc-for>
+</div>
+</main>
+</sc-if>
+
 <sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}">
 <main style="max-width: 1140px; margin: 0 auto; padding: 64px 20px; display: flex; flex-direction: column; gap: 16px">
 <h1 style="margin: 0; font-size: 34px; font-weight: 900">{{ pageTitle }}</h1>
@@ -368,12 +419,25 @@ button{font-family:inherit;cursor:pointer}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1800}}'>
 class Component extends DCLogic {
-state = { tab: 'inicio', choice: null, i: 0, sel: null, open: false, score: 0, end: false, ids: null, block: 'todos', level: 'Todos', qty: 5, cat: 'Todos', openEv: null, year: 2026, past: false, mil: 'EEAR', tipOpen: null };
+state = { tab: 'inicio', choice: null, i: 0, sel: null, open: false, score: 0, end: false, ids: null, block: 'todos', level: 'Todos', qty: 5, cat: 'Todos', openEv: null, year: 2026, curCat: 'Todos', curOpen: {}, past: false, mil: 'EEAR', tipOpen: null };
 renderVals() {
+const VIDEOS = {
+r3: { title: 'Regra de três', url: 'https://youtu.be/FgEVAKxrpJw' },
+pot: { title: 'Potência', url: 'https://youtu.be/QPQxZ5RxnWc' },
+enem: { title: 'Te preparando para o ENEM', url: 'https://youtu.be/cQSwpnqoViU' },
+pg: { title: 'Progressão geométrica (PG)', url: 'https://youtu.be/D46B5jVoBQo' },
+pa: { title: 'Progressão aritmética (PA)', url: 'https://youtu.be/vkGYzToJopU' },
+est: { title: 'Estatística (playlist)', url: 'https://youtube.com/playlist?list=PLZbUGR0_FWJ-lys3bK81aIAXlK8Ladp_w' }
+};
+const QVIDEO = { '2025-146': 'r3', '2025-152': 'r3', '2025-171': 'pa', '2025-139': 'est', '2025-157': 'est', '2026-144': 'est' };
+const CVIDEO = { gauss: 'pa' };
+const videoData = (key) => { const v = VIDEOS[key]; return { hasVideo: !!v, videoUrl: v ? v.url : '', videoLabel: v ? 'Assistir: ' + v.title : '' }; };
+const CURIOS = [{"id": "q5", "kind": "Bizu", "title": "Quadrado de número terminado em 5", "text": "Multiplique a parte antes do 5 pelo seu sucessor e escreva 25 no final.", "example": "35²: 3 × 4 = 12. Resposta: 1225.", "proof": "Um número terminado em 5 é 10a + 5.\n(10a + 5)² = 100a² + 100a + 25\n= 100 · a · (a + 1) + 25", "ask": "Quanto é 65²?", "answer": "6 × 7 = 42, então 65² = 4225.", "fig": ""}, {"id": "x11", "kind": "Bizu", "title": "Multiplicar por 11", "text": "Em um número de dois algarismos, coloque a soma deles no meio. Se passar de 9, vai 1 para a esquerda.", "example": "53 × 11: entre 5 e 3 vai 8. Resposta: 583.", "proof": "Um número de dois algarismos é 10a + b.\n11 · (10a + b) = 110a + 11b\n= 100a + 10 · (a + b) + b", "ask": "Quanto é 85 × 11?", "answer": "8 + 5 = 13: fica o 3 no meio e o 8 vira 9. Resposta: 935.", "fig": ""}, {"id": "pq", "kind": "Bizu", "title": "Inverta a porcentagem", "text": "p% de q é igual a q% de p. Escolha a conta mais fácil.", "example": "16% de 25 = 25% de 16 = 4.", "proof": "p% de q = (p / 100) · q = p · q / 100\nq% de p = (q / 100) · p = p · q / 100\nA multiplicação é comutativa.", "ask": "Quanto é 18% de 50?", "answer": "É o mesmo que 50% de 18: 9.", "fig": ""}, {"id": "suc", "kind": "Bizu", "title": "Aumentos e descontos sucessivos", "text": "Taxa final = a + b + a·b/100. Desconto entra com sinal negativo.", "example": "Aumento de 20% e depois desconto de 20%: 20 − 20 − 4 = −4%.", "proof": "Cada variação multiplica o valor:\n(1 + a/100) · (1 + b/100)\n= 1 + (a + b + a·b/100) / 100", "ask": "Qual é o aumento total de 10% seguido de 20%?", "answer": "10 + 20 + 2 = 32%.", "fig": ""}, {"id": "dq", "kind": "Bizu", "title": "Produto de números equidistantes", "text": "Quando os dois fatores estão à mesma distância de um número redondo, use a diferença de quadrados.", "example": "47 × 53 = 50² − 3² = 2500 − 9 = 2491.", "proof": "(m − d) · (m + d)\n= m² + m·d − m·d − d²\n= m² − d²", "ask": "Quanto é 38 × 42?", "answer": "40² − 2² = 1600 − 4 = 1596.", "fig": ""}, {"id": "vm", "kind": "Bizu", "title": "Velocidade média na ida e volta", "text": "Com distâncias iguais, use 2·a·b / (a + b). Não é a média comum.", "example": "Ida a 80 km/h e volta a 120 km/h: média de 96 km/h.", "proof": "Distância total: 2d\nTempo total: d/a + d/b = d · (a + b) / (a·b)\nMédia = 2d ÷ tempo = 2·a·b / (a + b)", "ask": "Ida a 30 km/h e volta a 60 km/h. Qual é a velocidade média?", "answer": "2 · 30 · 60 / 90 = 40 km/h.", "fig": ""}, {"id": "r72", "kind": "Bizu", "title": "Regra dos 72", "text": "Para estimar em quanto tempo um valor dobra a juros compostos, divida 72 pela taxa em %.", "example": "A 8% ao ano, dobra em cerca de 72 ÷ 8 = 9 anos.", "proof": "Queremos (1 + i)ⁿ = 2, logo n = ln 2 / ln(1 + i).\nPara i pequeno, ln(1 + i) ≈ i, e ln 2 ≈ 0,693.\nO 72 corrige a aproximação para taxas perto de 8% e tem muitos divisores.\nÉ uma estimativa, não um valor exato.", "ask": "A 6% ao mês, em quanto tempo uma dívida dobra, aproximadamente?", "answer": "72 ÷ 6 = 12 meses.", "fig": ""}, {"id": "pit", "kind": "Bizu", "title": "Ternos pitagóricos", "text": "Reconheça 3-4-5, 5-12-13 e 8-15-17, e também os seus múltiplos.", "example": "Catetos 6 e 8: é o 3-4-5 dobrado. Hipotenusa 10.", "proof": "Se a² + b² = c², multiplique os três lados por k:\n(ka)² + (kb)² = k² · (a² + b²) = (kc)²", "ask": "Qual é a hipotenusa de um triângulo retângulo de catetos 9 e 12?", "answer": "É o 3-4-5 triplicado: 15.", "fig": ""}, {"id": "gauss", "kind": "Curiosidade", "title": "A soma de Gauss", "text": "Conta-se que o menino Gauss somou de 1 a 100 em poucos instantes.", "example": "1 + 2 + … + 100 = 50 pares de soma 101 = 5050.", "proof": "Escreva a soma S em ordem crescente e em ordem decrescente.\nSomando as duas, cada coluna vale n + 1.\n2S = n · (n + 1)\nS = n · (n + 1) / 2", "ask": "Quanto vale 1 + 2 + … + 50?", "answer": "50 · 51 / 2 = 1275.", "fig": ""}, {"id": "imp", "kind": "Curiosidade", "title": "Ímpares formam quadrados", "text": "A soma dos n primeiros números ímpares é n².", "example": "1 + 3 + 5 + 7 + 9 = 25 = 5².", "proof": "Observe a figura: cada novo ímpar é uma faixa em forma de L que aumenta o lado do quadrado em 1.\nDe n² para (n + 1)² faltam 2n + 1 quadradinhos, que é o próximo ímpar.", "ask": "Qual é a soma dos 10 primeiros números ímpares?", "answer": "10² = 100.", "fig": "impares"}, {"id": "uns", "kind": "Curiosidade", "title": "A escada dos números 1", "text": "Quadrados de números formados só por 1 sobem e descem como uma escada.", "example": "111 111 111² = 12 345 678 987 654 321.", "proof": "Na multiplicação armada, as parcelas iguais a 1 ficam deslocadas.\nAs colunas somam 1, 2, 3, …, n, …, 3, 2, 1.\nVale até nove algarismos 1, pois não há \"vai um\".", "ask": "Quanto é 1111²?", "answer": "1234321.", "fig": ""}, {"id": "kap", "kind": "Curiosidade", "title": "O misterioso 6174", "text": "Pegue quatro algarismos não todos iguais. Forme o maior e o menor número, subtraia e repita.", "example": "3524: 5432 − 2345 = 3087; 8730 − 0378 = 8352; 8532 − 2358 = 6174.", "proof": "É a constante de Kaprekar. Testando todos os casos possíveis, chega-se a 6174 em no máximo 7 passos.\nDepois ele se repete: 7641 − 1467 = 6174.", "ask": "Comece com 2026. Em quantos passos aparece o 6174?", "answer": "6 passos: 5994, 5355, 1998, 8082, 8532, 6174.", "fig": ""}, {"id": "c7", "kind": "Curiosidade", "title": "O número que gira", "text": "Multiplique 142857 por 1 até 6: os mesmos algarismos reaparecem em rodízio.", "example": "142857 × 2 = 285714. E 142857 × 7 = 999999.", "proof": "1/7 = 0,142857142857…\nAs frações 2/7, 3/7, …, 6/7 têm o mesmo período, começando em pontos diferentes.\nComo 7 × 142857 = 999999, o período aparece exatamente.", "ask": "Quanto é 142857 × 3?", "answer": "428571.", "fig": ""}, {"id": "aniv", "kind": "Curiosidade", "title": "O paradoxo do aniversário", "text": "Em um grupo de 23 pessoas, a chance de duas fazerem aniversário no mesmo dia passa de 50%.", "example": "Com 23 pessoas, a probabilidade é de cerca de 50,7%.", "proof": "Considere 365 dias igualmente prováveis.\nCalcule a chance de ninguém coincidir:\n(365/365) · (364/365) · … · (343/365) ≈ 0,493\nChance de coincidir: 1 − 0,493 = 0,507", "ask": "Quantas pessoas garantem, com certeza, uma coincidência (contando o 29 de fevereiro)?", "answer": "367: há 366 datas, então a 367ª pessoa repete alguma.", "fig": ""}];
 const pages = [
 { id: 'inicio', label: 'Início', text: '' },
 { id: 'agenda', label: 'Notícias e Datas', text: '' },
 { id: 'sim', label: 'Questões e Simulados', text: 'Provas anteriores com correção e demonstração.' },
+{ id: 'bizus', label: 'Curiosidades e Bizus', text: 'Resolva mais rápido e entenda por que funciona.' },
 { id: 'jogo', label: 'Jogo da Vida Adulta', text: 'Simulador de educação financeira.' },
 { id: 'cursos', label: 'Cursos', text: 'ENEM em Matemática: Rumo ao 1000 e Estatística para Concursos Públicos.' },
 { id: 'apostilas', label: 'Apostilas', text: 'Matemática e Educação Financeira.' }
@@ -427,6 +491,7 @@ total: total,
 score: this.state.score,
 level: q.level, topic: q.topic, statement: q.statement,
 why: q.why, steps: q.steps, tip: q.tip,
+...videoData(QVIDEO[(q.year || 2025) + '-' + q.num]),
 done: done,
 result: hit ? 'Acertou!' : 'Ainda não. Veja o porquê:',
 offer: done && hit && !this.state.open,
@@ -517,6 +582,15 @@ tabs: pages.map((p) => ({ label: p.label, pick: go(p.id), on: p.id === cur.id, b
 isHome: cur.id === 'inicio',
 isJogo: cur.id === 'jogo',
 isCursos: cur.id === 'cursos',
+isBizus: cur.id === 'bizus',
+videoList: Object.values(VIDEOS).map((v) => ({ ...v, aria: 'Assistir no YouTube: ' + v.title })),
+curFilters: [['Todos', 'Todos'], ['Bizu', 'Bizus rápidos'], ['Curiosidade', 'Curiosidades']].map(([id, label]) => { const on = this.state.curCat === id; return { label, on, pick: () => this.setState({ curCat: id }), bg: on ? '#0B1F3A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0B1F3A' }; }),
+curCards: CURIOS.filter((k) => this.state.curCat === 'Todos' || k.kind === this.state.curCat).map((k) => {
+const proofOn = !!this.state.curOpen[k.id + 'p'];
+const answerOn = !!this.state.curOpen[k.id + 'a'];
+const flip = (key) => () => this.setState({ curOpen: { ...this.state.curOpen, [key]: !this.state.curOpen[key] } });
+return { ...k, ...videoData(CVIDEO[k.id]), kind: k.kind === 'Bizu' ? 'BIZU RÁPIDO' : 'CURIOSIDADE', stripe: k.kind === 'Bizu' ? '#F2B705' : '#0B1F3A', isOdd: k.fig === 'impares', proofOn, answerOn, toggleProof: flip(k.id + 'p'), toggleAnswer: flip(k.id + 'a'), proofLabel: proofOn ? 'Esconder demonstração' : 'Ver por que funciona', answerLabel: answerOn ? 'Esconder resposta' : 'Ver resposta' };
+}),
 isOther: cur.id === 'apostilas',
 pageTitle: cur.label,
 pageText: cur.text,

@@ -7,7 +7,7 @@ const C=eval('(function(DCLogic){'+code+';return Component})')(DCLogic);const c=
 let v=c.renderVals();console.log(fake,v.nextBig,'|',v.nextTitle,'|',v.events.length,v.homeEvents.map(h=>h.status).join(', '));
 for(const f of v.filters){f.pick();let w=c.renderVals();process.stdout.write(f.label+':'+w.events.length+' ');w.events[0]&&(w.events[0].toggle(),c.renderVals())}
 v=c.renderVals();v.togglePast();v.mils.forEach(m=>m.pick());v=c.renderVals();v.tipsList[0].pick();c.renderVals();
-for(const t of ['inicio','sim','jogo','cursos']){c.state.tab=t;c.renderVals()}console.log();
+for(const t of ['inicio','sim','bizus','jogo','cursos']){c.state.tab=t;c.renderVals()}console.log();
 // template holes
 const names=[...s.split('<x-dc>')[1].split('</x-dc>')[0].matchAll(/\{\{ (\w+) \}\}/g)].map(m=>m[1]);
 c.state.tab='agenda';const o=c.renderVals();const miss=[...new Set(names)].filter(n=>!(n in o)&&!['true','false'].includes(n));console.log('faltando',miss);
