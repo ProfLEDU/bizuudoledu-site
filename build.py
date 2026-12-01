@@ -13,7 +13,7 @@ for i,h in assets.items():
     code=code.replace('/_blob/'+i,'img/'+os.path.basename(f)); body=body.replace('/_blob/'+i,'img/'+os.path.basename(f))
 assert '_blob' not in code+body
 # jogo: hospedado em /jogo/ dentro do proprio site
-os.makedirs('site/jogo'); shutil.copy('jogo/index.html','site/jogo/index.html')
+shutil.copytree('jogo','site/jogo')
 link='href="https://claude.ai/artifact/CNFYAvC6hqzJsEuxe65H5g" target="_blank"'
 assert link in body; body=body.replace(link,'href="jogo/"')
 body=body.replace('target="_blank"','target="_blank" rel="noopener"')
