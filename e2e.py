@@ -32,7 +32,7 @@ with sync_playwright() as p:
         for _ in range(5): pg.locator('#tn').click()
         pg.locator('#tn').click(); over('jogo-mapa')
         feitas=0
-        for ph in range(7):
+        for ph in range(8):
             for lv in range(3):
                 pg.locator(f'.mis[data-ph="{ph}"][data-lv="{lv}"]').click()
                 if pg.locator('#go5').count()==0 and pg.locator('[data-i]').count(): pg.locator('[data-i="2"]').click(); over('jogo-prof'); pg.locator('#go5').click(); pg.locator(f'.mis[data-ph="{ph}"][data-lv="{lv}"]').click()

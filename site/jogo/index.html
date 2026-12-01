@@ -309,7 +309,34 @@ const GEN = [
        steps: [`VP = ${nf(R)} × [1 − ${fx(f)}] ÷ ${fx(i, 3)}.`, `VP = ${nf(R)} × ${fx((1 - f) / i, 4)} = <em>${nf(PV)}</em>.`], tip: `As parcelas somam ${nf(n * R)}, mas valem ${nf(PV)} hoje. Compare esse valor com o preço à vista para decidir.`}; }
   ]
  ],
- /* FASE 4 - Investir */
+ /* FASE 4 - Ativo ou passivo */
+ [
+  [
+   () => { const R = pick([600, 800, 900, 1200]), x = pick([150, 200, 250]), y = pick([80, 100, 120]), v = R - x - y;
+     return {q: `Você usa a câmera do celular para gravar e editar vídeos para pequenos negócios e recebe ${BRL(R)} por mês. A parcela do aparelho é ${BRL(x)} e a internet custa ${BRL(y)}. Qual é o fluxo de caixa líquido por mês?`, data: 'Fluxo de caixa = o que entra − o que sai', unit: 'R$', ans: v, tol: 0.5,
+       steps: [`Saídas: ${nf(x)} + ${nf(y)} = ${nf(x + y)}.`, `Fluxo: ${nf(R)} − ${nf(x + y)} = <em>${nf(v)}</em>.`], tip: `O fluxo é positivo (${BRL(v)} sobram por mês): aqui o celular se comporta como um <b>ativo</b>, porque coloca dinheiro no seu bolso.`}; },
+   () => { const x = pick([150, 200, 250]), y = pick([80, 100, 120]), s = pick([25, 35, 45]), v = 12 * (x + y + s);
+     return {q: `Você comprou um celular para uso só pessoal. Todo mês saem ${BRL(x)} de parcela, ${BRL(y)} de internet e ${BRL(s)} de seguro. Quanto esse celular tira do seu bolso em 12 meses?`, unit: 'R$', ans: v, tol: 0.5,
+       steps: [`Por mês: ${nf(x)} + ${nf(y)} + ${nf(s)} = ${nf(x + y + s)}.`, `Em 12 meses: ${nf(x + y + s)} × 12 = <em>${nf(v)}</em>.`], tip: `Sem gerar renda, o celular só tira dinheiro do bolso: é um <b>passivo</b>. Isso não é errado, mas é bom saber o custo de verdade: ${BRL(v)} por ano.`}; }
+  ],
+  [
+   () => { const P = pick([2500, 3000, 3500, 4000]), L = pick([300, 400, 500, 600]), m = Math.ceil(P / L);
+     return {q: `Você comprou à vista um celular de ${BRL(P)} e ele gera ${BRL(L)} de lucro líquido por mês (renda menos custos). Em quantos meses, no mínimo, o aparelho se paga?`, data: 'Meses para se pagar = valor investido ÷ lucro líquido mensal (arredonde para cima)', unit: 'meses', ans: m, tol: 0.01,
+       steps: [`${nf(P)} ÷ ${nf(L)} = ${nz(P / L)}.`, `Arredondando para cima: <em>${m} meses</em>.`], tip: 'Depois desse prazo, o dinheiro que entra é lucro de verdade. Antes disso, você ainda está recuperando o que gastou.'}; },
+   () => { const C = pick([300, 350, 400, 450]), t = pick([10, 20, 25]), F = r2(C / (1 - t / 100));
+     return {q: `Os custos fixos do seu celular somam ${BRL(C)} por mês (parcela e internet). Os clientes e as plataformas ficam com ${t}% de tudo que você fatura. Quanto você precisa faturar por mês para o fluxo de caixa chegar a zero?`, data: `Faturamento líquido = faturamento × (1 − ${nz(t / 100)})`, unit: 'R$', ans: F, tol: 0.5,
+       steps: [`Você fica com ${100 - t}% do faturamento: F × ${nz(1 - t / 100)}.`, `F × ${nz(1 - t / 100)} = ${nf(C)}, então F = ${nf(C)} ÷ ${nz(1 - t / 100)} = <em>${nf(F)}</em>.`], tip: `Faturar ${BRL(F)} só empata a conta. O celular vira ativo quando o faturamento passa disso.`}; }
+  ],
+  [
+   () => { const P = pick([2000, 3000, 4000, 5000]), L = pick([150, 200, 250, 300]), roi = r2(12 * L / P * 100);
+     return {q: `Você investiu ${BRL(P)} em um celular com câmera e ele gera ${BRL(L)} de lucro líquido por mês. Qual é o retorno anual sobre o valor investido, em %?`, data: 'Retorno anual (%) = (lucro em 12 meses ÷ valor investido) × 100', unit: '%', ans: roi, tol: 0.05,
+       steps: [`Lucro em 12 meses: ${nf(L)} × 12 = ${nf(12 * L)}.`, `Retorno: ${nf(12 * L)} ÷ ${nf(P)} × 100 = <em>${nz(roi)}%</em>.`], tip: 'Compare com as outras opções da Fase 7: um CDB rende bem menos que isso. Mas renda na internet não é garantida: o retorno só vale se o lucro for real e constante.'}; },
+   () => { const P = pick([2500, 3000, 4000]), d = pick([20, 25, 30]), f = Math.pow(1 - d / 100, 2), v = r2(P * f);
+     return {q: `Um celular de ${BRL(P)} perde ${d}% do valor a cada ano. Quanto ele vale depois de 2 anos?`, data: `Valor = P × (1 − ${nz(d / 100)})^2, com ${nz(1 - d / 100)}^2 = ${fx(f, 4)}`, unit: 'R$', ans: v, tol: 0.5,
+       steps: [`Valor = ${nf(P)} × ${fx(f, 4)}.`, `Valor = <em>${nf(v)}</em>.`, `Perda: ${nf(P)} − ${nf(v)} = ${nf(r2(P - v))}.`], tip: `Objetos perdem valor com o tempo, e isso é parte do custo do passivo. Em 2 anos, ${BRL(r2(P - v))} do dinheiro investido simplesmente desapareceram.`}; }
+  ]
+ ],
+ /* FASE 5 - Investir */
  [
   [
    () => { const C = pick([1000, 2000, 3000, 5000]), ip = pick([0.8, 1, 1.2]), n = pick([6, 12]), f = Math.pow(1 + ip / 100, n), us = fx(1 + ip / 100, 3);
@@ -432,6 +459,7 @@ const PHASES = [
  {name: 'Orçamento', sub: 'Anote tudo', ctx: 'Anote o que entra e o que sai. A regra de ouro: nunca gastar mais do que ganha.'},
  {name: 'Cartão e dívidas', sub: 'Cuidado com o rotativo', ctx: 'Anote cada compra no cartão. Fatura, rotativo e juros que se acumulam.'},
  {name: 'Compras e parcelas', sub: 'Notebook, celular, moto', ctx: 'À vista ou parcelado? Quanto custa de verdade?'},
+ {name: 'Ativo ou passivo?', sub: 'Fluxo de caixa', ctx: 'O que coloca dinheiro no seu bolso e o que tira? Aprenda a decidir antes de comprar.'},
  {name: 'Investir', sub: 'Fazer o dinheiro render', ctx: 'Juros compostos a seu favor e metas para o futuro.'},
  {name: 'Primeiro emprego', sub: 'Do bruto ao líquido', ctx: 'Escolha sua profissão e descubra para onde vai o seu salário: INSS, imposto de renda, FGTS e férias. Valores de 2026.'},
  {name: 'Armadilhas financeiras', sub: 'Bets, golpes e pirâmides', ctx: 'Apostas, "lucro garantido" e pirâmides: use a matemática para não cair em armadilhas.'},
@@ -448,10 +476,10 @@ const CARDS = [
  {n: 7, t: 'Auxílio estudantil extra', v: 500},
  {n: 8, t: 'Reajuste do aluguel da república', v: -90}
 ];
-const MAXPTS = 84;
+const MAXPTS = 96;
 const SOBRA = 450, DESP = 1350, META = 3 * DESP;
 const investorCard = () => {
-  const pts = [5, 6].reduce((a, ph) => a + S.prog[ph].reduce((b, m) => b + (m ? m.pts : 0), 0), 0), max = 24, falta = r2(META - S.saldo);
+  const pts = [6, 7].reduce((a, ph) => a + S.prog[ph].reduce((b, m) => b + (m ? m.pts : 0), 0), 0), max = 24, falta = r2(META - S.saldo);
   const perfil = pts >= 18 ? ['Investidor atento', 'Você reconhece armadilhas e compara o rendimento líquido. Continue conferindo taxas e prazos antes de decidir.'] : pts >= 10 ? ['Investidor em formação', 'Você já entende o básico. Treine mais a comparação líquida (depois do IR) e a leitura das armadilhas.'] : ['Investidor iniciante', 'Comece pelo básico: reserva de emergência, comparação de taxas e desconfiança de promessas fáceis. Rejogue as fases 6 e 7.'];
   return `<div class="card" style="border-color:var(--gold)"><h3>Seu perfil de investidor</h3><h2>${perfil[0]}</h2><p class="mute">${perfil[1]} (${pts} de ${max} pontos nas fases 6 e 7)</p>
   <h3 style="margin-top:12px">Onde guardar cada objetivo</h3>
@@ -502,7 +530,7 @@ const hud = () => `<div class="hud"><div><small>Fases</small><b>${S.prog.filter(
 
 /* ---------- tutorial ---------- */
 const TUT = [
-  {t: 'Seu objetivo', b: 'Passar por 7 fases da vida financeira: orçamento, cartão, compras, investimentos, primeiro emprego, armadilhas e poupança x CDB. Cada fase tem 3 níveis e cada nível tem 2 desafios de matemática.',
+  {t: 'Seu objetivo', b: 'Passar por 8 fases da vida financeira: orçamento, cartão, compras, ativo ou passivo, investimentos, primeiro emprego, armadilhas e poupança x CDB. Cada fase tem 3 níveis e cada nível tem 2 desafios de matemática.',
    x: '<table><tr><td>Fácil</td><td>1 ponto por acerto</td></tr><tr><td>Médio</td><td>2 pontos por acerto</td></tr><tr><td>Difícil</td><td>3 pontos por acerto</td></tr></table>'},
   {t: 'Como responder', b: 'Leia a pergunta, olhe os dados e as tabelas na tela e digite só o número. Pode usar calculadora e papel.',
    x: '<p class="data">Aceito: <b>2809,86</b> ou <b>2.809,86</b>. Use vírgula para os centavos. Não escreva R$ nem %. Diferenças de centavos entram na tolerância.</p>'},
@@ -533,7 +561,7 @@ function openTut(from) { S.tutFrom = from; S.tut = 0; S.screen = 'tut'; render()
 function home() {
   el(`<div class="hero"><div class="coin" aria-hidden="true">R$</div><span class="tag">Bizuu do LEDÚ</span>
     <h1>Simulador da Vida Adulta</h1>
-    <p class="mute">Estágio, república, cartão e primeiro investimento. Passe por 7 fases, 3 níveis em cada uma, e descubra como o dinheiro realmente funciona.</p></div>
+    <p class="mute">Estágio, república, cartão e primeiro investimento. Passe por 8 fases, 3 níveis em cada uma, e descubra como o dinheiro realmente funciona.</p></div>
   <div class="card"><h3>Você começa com</h3>
     <table><tr><td>Bolsa de estágio por mês</td><td>R$ 1.800,00</td></tr><tr><td>Despesas fixas por mês</td><td>R$ 1.350,00</td></tr><tr><td>Sobra por mês</td><td>R$ 450,00</td></tr><tr class="total"><td>Saldo inicial</td><td>R$ 800,00</td></tr></table></div>
   ${goalCard()}
@@ -553,7 +581,7 @@ function map() {
   ${PHASES.map((P, ph) => {
     const open = unlocked(ph, 0);
     return `<section class="phase ${open ? '' : 'locked'}" aria-label="Fase ${ph + 1}"><header><div><h3>Fase ${ph + 1} · ${P.sub}</h3><h2 style="font-size:19px">${P.name}</h2></div></header>
-      <p class="mute" style="font-size:14px">${P.ctx}</p>${ph === 6 && open ? `<details class="aula"><summary>Aula rápida: poupança x CDB</summary><table><tr><td></td><td><b>Poupança</b></td><td><b>CDB</b></td></tr><tr><td>Rende</td><td>0,5% ao mês + TR</td><td>Prefixado ou % do CDI</td></tr><tr><td>Imposto</td><td>Isenta de IR</td><td>IR de 22,5% a 15%</td></tr><tr><td>Resgate</td><td>Quando quiser</td><td>Diário ou no vencimento</td></tr><tr><td>Proteção</td><td>FGC até R$ 250 mil</td><td>FGC até R$ 250 mil</td></tr><tr><td>Risco</td><td>Baixo, mas perde da inflação</td><td>Risco do banco emissor</td></tr></table><p class="data">Decisão assertiva: reserva de emergência pede resgate fácil. Meta com prazo pede aplicação do mesmo prazo. Compare sempre o rendimento líquido e desconfie de taxa muito acima do mercado.</p></details>` : ''}${ph === 4 && open ? `<button class="secondary" data-prof="1" style="margin-bottom:10px">${S.prof === null ? 'Escolher profissão' : 'Profissão: ' + PROFS[S.prof].n + ' · trocar'}</button>` : ''}
+      <p class="mute" style="font-size:14px">${P.ctx}</p>${ph === 3 && open ? `<details class="aula"><summary>Aula rápida: ativo ou passivo?</summary><table><tr><td><b>Ativo</b></td><td>Coloca mais dinheiro no seu bolso do que tira, já descontados todos os custos.</td></tr><tr><td><b>Passivo</b></td><td>Tira dinheiro do bolso todo mês: parcela, internet, manutenção.</td></tr><tr><td><b>Celular só pessoal</b></td><td>Passivo: só gera custo.</td></tr><tr><td><b>Celular que gera renda</b></td><td>Ativo, se a renda líquida passar do custo.</td></tr></table><p class="data">Decisão assertiva: antes de comprar, calcule o fluxo de caixa, em quantos meses o item se paga e quanto ele perde de valor. Renda na internet não é garantida: desconfie de promessas fáceis.</p></details>` : ''}${ph === 7 && open ? `<details class="aula"><summary>Aula rápida: poupança x CDB</summary><table><tr><td></td><td><b>Poupança</b></td><td><b>CDB</b></td></tr><tr><td>Rende</td><td>0,5% ao mês + TR</td><td>Prefixado ou % do CDI</td></tr><tr><td>Imposto</td><td>Isenta de IR</td><td>IR de 22,5% a 15%</td></tr><tr><td>Resgate</td><td>Quando quiser</td><td>Diário ou no vencimento</td></tr><tr><td>Proteção</td><td>FGC até R$ 250 mil</td><td>FGC até R$ 250 mil</td></tr><tr><td>Risco</td><td>Baixo, mas perde da inflação</td><td>Risco do banco emissor</td></tr></table><p class="data">Decisão assertiva: reserva de emergência pede resgate fácil. Meta com prazo pede aplicação do mesmo prazo. Compare sempre o rendimento líquido e desconfie de taxa muito acima do mercado.</p></details>` : ''}${ph === 4 && open ? `<button class="secondary" data-prof="1" style="margin-bottom:10px">${S.prof === null ? 'Escolher profissão' : 'Profissão: ' + PROFS[S.prof].n + ' · trocar'}</button>` : ''}
       <div class="missions">${LEVELS.map((L, lv) => {
         const pr = S.prog[ph][lv], ok = unlocked(ph, lv), md = pr ? medalOf(pr.hits) : null;
         return `<button class="mis" data-ph="${ph}" data-lv="${lv}" ${ok ? '' : 'disabled'}><b>${L}</b><small>${LEVELS[lv] ? ['1 pt', '2 pts', '3 pts'][lv] + ' por acerto' : ''}</small>${md ? `<span class="medal ${md[0]}">${md[1]} · ${pr.pts} pts</span>` : `<small>${ok ? 'Jogar' : (lv === 0 ? 'Termine a fase anterior' : 'Acerte 1 no nível anterior')}</small>`}</button>`;
@@ -562,13 +590,13 @@ function map() {
   ${all ? '<button class="primary" id="fin" data-focus>Ver resultado final</button>' : ''}
   <button class="secondary" id="hback" style="margin-top:10px">← Voltar ao início</button>`);
   document.getElementById('hback').onclick = () => { S.screen = 'home'; render(); };
-  app.querySelectorAll('.mis').forEach(b => b.onclick = () => { if (+b.dataset.ph === 4 && S.prof === null) { S.screen = 'prof'; render(); } else startMission(+b.dataset.ph, +b.dataset.lv); });
+  app.querySelectorAll('.mis').forEach(b => b.onclick = () => { if (+b.dataset.ph === 5 && S.prof === null) { S.screen = 'prof'; render(); } else startMission(+b.dataset.ph, +b.dataset.lv); });
   document.getElementById('ext').onclick = () => { S.screen = 'ext'; render(); };
   document.getElementById('how').onclick = () => openTut('map');
   app.querySelectorAll('[data-prof]').forEach(b => b.onclick = () => { S.screen = 'prof'; render(); });
   if (all) document.getElementById('fin').onclick = () => { S.screen = 'end'; render(); };
 }
-function startMission(ph, lv) { if (ph === 4 && S.prof !== null) PROF_I = S.prof; S.ph = ph; S.lv = lv; S.qi = 0; S.hits = 0; S.pts = 0; S.last = null; S.items = mkMission(ph, lv); S.screen = 'q'; render(); }
+function startMission(ph, lv) { if (ph === 5 && S.prof !== null) PROF_I = S.prof; S.ph = ph; S.lv = lv; S.qi = 0; S.hits = 0; S.pts = 0; S.last = null; S.items = mkMission(ph, lv); S.screen = 'q'; render(); }
 
 function question() {
   const q = S.items[S.qi], done = S.last !== null, P = PHASES[S.ph];
@@ -578,7 +606,7 @@ function question() {
   el(`${hud()}
   <div class="lvl"><h3>${P.name} · ${LEVELS[S.lv]} · ${S.qi + 1} de 2</h3><span class="chip ${LVL[q.lv]}">${LVLN[q.lv]} · ${q.lv + 1} pt</span></div>
   <div class="card"><p class="q">${q.q}</p>${q.data ? `<div class="qd">${q.data}</div>` : ''}</div>
-  ${S.ph === 6 ? '<p class="data">Referências: poupança com Selic acima de 8,5% ao ano rende 0,5% ao mês + TR e é isenta de IR; CDB segue a tabela regressiva de IR (Lei 11.033/2004); FGC cobre até R$ 250 mil por CPF e instituição. As taxas de mercado mudam: confira sempre os valores atuais no Banco Central e na instituição.</p>' : ''}${S.ph === 4 ? '<p class="data">Valores de 2026: INSS (Portaria Interministerial MPS/MF nº 13/2026), imposto de renda (Lei 15.270/2025) e salário mínimo de R$ 1.621,00 (Decreto 12.797/2025). Confira sempre as tabelas atualizadas antes de decidir na vida real.</p>' : ''}
+  ${S.ph === 3 ? '<p class="data">Definição usada no jogo: ativo e passivo pelo fluxo de caixa, uma simplificação popular em educação financeira (na contabilidade formal os conceitos são diferentes). Os valores são exemplos.</p>' : ''}${S.ph === 7 ? '<p class="data">Referências: poupança com Selic acima de 8,5% ao ano rende 0,5% ao mês + TR e é isenta de IR; CDB segue a tabela regressiva de IR (Lei 11.033/2004); FGC cobre até R$ 250 mil por CPF e instituição. As taxas de mercado mudam: confira sempre os valores atuais no Banco Central e na instituição.</p>' : ''}${S.ph === 5 ? '<p class="data">Valores de 2026: INSS (Portaria Interministerial MPS/MF nº 13/2026), imposto de renda (Lei 15.270/2025) e salário mínimo de R$ 1.621,00 (Decreto 12.797/2025). Confira sempre as tabelas atualizadas antes de decidir na vida real.</p>' : ''}
   ${done ? '' : `<form id="f" class="card" novalidate><label for="a">Sua resposta (em ${q.unit})</label>
     <div class="row"><input id="a" inputmode="decimal" autocomplete="off" data-focus placeholder="0"><span class="unit">${q.unit}</span></div>
     <p id="err" class="mute" role="alert"></p><button class="primary" type="submit">Conferir</button></form>`}
