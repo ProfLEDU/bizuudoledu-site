@@ -32,7 +32,7 @@ with sync_playwright() as p:
         for _ in range(5): pg.locator('#tn').click()
         pg.locator('#tn').click(); over('jogo-mapa')
         feitas=0
-        for ph in range(5):
+        for ph in range(7):
             for lv in range(3):
                 pg.locator(f'.mis[data-ph="{ph}"][data-lv="{lv}"]').click()
                 if pg.locator('#go5').count()==0 and pg.locator('[data-i]').count(): pg.locator('[data-i="2"]').click(); over('jogo-prof'); pg.locator('#go5').click(); pg.locator(f'.mis[data-ph="{ph}"][data-lv="{lv}"]').click()
@@ -41,7 +41,7 @@ with sync_playwright() as p:
                     assert 'Correto' in pg.inner_text('#app'); over('jogo-q') ; feitas+=1; pg.locator('#next').click()
                 if lv<2: pg.locator('#map').click()
             pg.locator('#ok').click(); pg.locator('#draw').click(); pg.locator('#nx').click()
-        pg.locator('#fin').click(); over('jogo-fim'); assert '60' in pg.inner_text('#app')
+        pg.locator('#fin').click(); over('jogo-fim'); assert '84' in pg.inner_text('#app') and feitas==42
         pg.locator('#eback').click(); pg.go_back(); pg.wait_for_selector('.portal'); pg.locator('.portal').click(); pg.wait_for_url('**/#jogo'); print(name,'jogo',feitas,'desafios ok')
         pg.locator('nav button',has_text='Notícias').click()
         pg.get_by_role('button',name='Ver detalhes').first.click(); pg.get_by_role('button',name='Militares').click(); pg.get_by_role('button',name='EsPCEx').click()
