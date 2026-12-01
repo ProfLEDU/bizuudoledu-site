@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bizuu do LEDÚ | Portal da Matemática</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+<style>
+body{margin:0}
+a{color:#0B1F3A}a:hover{color:#1D4073}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="font-family: Montserrat, sans-serif; background: #F4F6FA; color: #0B1F3A; min-height: 100vh">
+
+<header style="background: #0B1F3A; border-bottom: 4px solid #F2B705">
+<div style="max-width: 1140px; margin: 0 auto; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="color: #FFFFFF; font-size: 24px; font-weight: 900">BIZUU DO LEDÚ</span>
+<span style="color: #F2B705; font-size: 14px; font-weight: 700; letter-spacing: 3px">PORTAL DA MATEMÁTICA</span>
+</div>
+<nav aria-label="Abas do portal" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+<button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #F2B705; font-size: 14px; font-weight: 600; background: {{ t.bg }}; color: {{ t.fg }}">{{ t.label }}</button>
+</sc-for>
+</nav>
+</div>
+</header>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div>
+<section style="background: #0B1F3A">
+<div style="max-width: 1140px; margin: 0 auto; padding: 56px 20px 64px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; color: #FFFFFF; font-size: 48px; line-height: 1.15; font-weight: 900">Entenda o porquê. <span style="color: #F2B705">Acerte na prova.</span></h1>
+<p style="margin: 0; color: #D6DEEC; font-size: 18px; line-height: 1.6">Questões, simulados gratuitos e demonstrações para ENEM, vestibulares, turmas militares e concursos públicos.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" onClick="{{ goSim }}" style="min-height: 52px; padding: 0 28px; border: none; border-radius: 10px; background: #F2B705; color: #0B1F3A; font-size: 16px; font-weight: 800">Fazer simulado grátis</button>
+<button type="button" onClick="{{ goCursos }}" style="min-height: 52px; padding: 0 28px; border: 2px solid #FFFFFF; border-radius: 10px; background: #0B1F3A; color: #FFFFFF; font-size: 16px; font-weight: 700">Conhecer os cursos</button>
+</div>
+</div>
+
+<div style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<span style="align-self: flex-start; background: #F2B705; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 800">DESAFIO DO BIZUU</span>
+<p style="margin: 0; font-size: 17px; line-height: 1.5; font-weight: 600">Um produto de R$ 200,00 sofre aumento de 10% e, em seguida, desconto de 10%. Qual é o preço final?</p>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ options }}" as="o" hint-placeholder-count="5">
+<button type="button" onClick="{{ o.pick }}" style="min-height: 44px; text-align: left; padding: 0 14px; border-radius: 8px; border: 2px solid {{ o.border }}; background: {{ o.bg }}; color: #0B1F3A; font-size: 15px; font-weight: 600">{{ o.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #EEF2F9; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.6">
+<strong>{{ verdict }}</strong>
+<span>Aumentar i e depois descontar i: V · (1 + i) · (1 − i) = V · (1 − i²)</span>
+<span>200 · (1 − 0,10²) = 200 · 0,99 = <strong>R$ 198,00</strong> (alternativa B)</span>
+<span><strong>Bizuu:</strong> aumento e desconto de mesma taxa sempre resultam em perda de i².</span>
+</div>
+</sc-if>
+</div>
+</div>
+</section>
+
+<main style="max-width: 1140px; margin: 0 auto; padding: 48px 20px; display: flex; flex-direction: column; gap: 48px">
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 28px; font-weight: 800">O que você quer fazer hoje?</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px">
+<sc-for list="{{ cards }}" as="c" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h3 style="margin: 0; font-size: 19px; font-weight: 800">{{ c.title }}</h3>
+<p style="margin: 0; flex-grow: 1; font-size: 14px; line-height: 1.6; color: #3B4A66">{{ c.text }}</p>
+<button type="button" onClick="{{ c.pick }}" style="min-height: 44px; border: none; border-radius: 8px; background: #0B1F3A; color: #FFFFFF; font-size: 14px; font-weight: 700">{{ c.action }}</button>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 800">Próximas datas</h2>
+<sc-if value="{{ noHome }}" hint-placeholder-val="{{ false }}"><p style="margin: 0">Novas datas em breve.</p></sc-if>
+<sc-for list="{{ homeEvents }}" as="h" hint-placeholder-count="4">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid #D5DCE8"><strong>{{ h.title }}</strong><span>{{ h.date }} · {{ h.status }}</span></div>
+</sc-for>
+<button type="button" onClick="{{ goAgenda }}" style="align-self: flex-start; min-height: 44px; padding: 0 20px; border: none; border-radius: 8px; background: #0B1F3A; color: #FFFFFF; font-size: 14px; font-weight: 700">Ver notícias e dicas</button>
+</section>
+
+<section style="background: #F2B705; border-radius: 14px; padding: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 800">ENEM em Matemática: Rumo ao 1000</h2>
+<p style="margin: 0; font-size: 15px; font-weight: 500">Curso completo com o Prof. LEDÚ, na Hotmart.</p>
+</div>
+<button type="button" onClick="{{ goCursos }}" style="min-height: 52px; padding: 0 28px; border: none; border-radius: 10px; background: #0B1F3A; color: #FFFFFF; font-size: 16px; font-weight: 800">Ver curso</button>
+</section>
+</main>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSim }}" hint-placeholder-val="{{ false }}">
+<main style="max-width: 820px; margin: 0 auto; padding: 40px 20px; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-size: 32px; font-weight: 900">ENEM 2025: Matemática</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #3B4A66">Fonte: Inep, ENEM 2025, 2º dia, Caderno 5 Amarelo. Gabarito oficial (a questão 178 foi anulada). Resoluções do Prof. LEDÚ.</p>
+<sc-if value="{{ setup }}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">1. Escolha o bloco</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ blocks }}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 2px solid #0B1F3A; font-size: 14px; font-weight: 700; background: {{ o.bg }}; color: {{ o.fg }}">{{ o.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">2. Nível de dificuldade</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ levels }}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 2px solid #0B1F3A; font-size: 14px; font-weight: 700; background: {{ o.bg }}; color: {{ o.fg }}">{{ o.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">3. Quantas questões?</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ qtys }}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 2px solid #0B1F3A; font-size: 14px; font-weight: 700; background: {{ o.bg }}; color: {{ o.fg }}">{{ o.label }}</button>
+</sc-for>
+</div>
+</div>
+<p role="status" style="margin: 0; font-size: 15px; font-weight: 600">{{ summary }}</p>
+<button type="button" onClick="{{ start }}" style="min-height: 52px; border: none; border-radius: 10px; background: #F2B705; color: #0B1F3A; font-size: 16px; font-weight: 800">Começar simulado</button>
+</div>
+</sc-if>
+<sc-if value="{{ running }}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<button type="button" onClick="{{ back }}" style="align-self: flex-start; min-height: 44px; padding: 0 14px; border: 1px solid #7E8CA8; border-radius: 8px; background: #FFFFFF; color: #0B1F3A; font-size: 13px; font-weight: 700">Trocar opções</button>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700"><span>{{ number }} de {{ total }} · ENEM 2025, Q{{ code }}</span><span style="background: #F2B705; border-radius: 6px; padding: 4px 10px">{{ level }} · {{ topic }}</span></div>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; font-weight: 500; white-space: pre-line">{{ statement }}</p>
+<sc-if value="{{ hasFig }}" hint-placeholder-val="{{ false }}">
+<img src="{{ fig }}" alt="{{ figalt }}" style="width: 100%; max-width: 560px; align-self: center; border-radius: 8px">
+</sc-if>
+<sc-if value="{{ hasCredit }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 12px; color: #3B4A66; text-align: right; overflow-wrap: anywhere">{{ credit }}</span>
+</sc-if>
+<sc-for list="{{ alts }}" as="a" hint-placeholder-count="5">
+<button type="button" onClick="{{ a.pick }}" style="min-height: 48px; text-align: left; padding: 0 16px; border-radius: 8px; border: 2px solid {{ a.border }}; background: {{ a.bg }}; color: #0B1F3A; font-size: 15px; font-weight: 600">{{ a.label }}<sc-if value="{{ a.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ a.img }}" alt="{{ a.imgAlt }}" style="display: block; width: 100%; max-width: 360px; margin: 8px 0; border-radius: 6px"></sc-if></button>
+</sc-for>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<strong role="status" style="font-size: 17px">{{ result }}</strong>
+<sc-if value="{{ offer }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ reveal }}" style="min-height: 44px; border: 2px solid #0B1F3A; border-radius: 8px; background: #FFFFFF; color: #0B1F3A; font-weight: 700">Ver demonstração</button>
+</sc-if>
+<sc-if value="{{ showDemo }}" hint-placeholder-val="{{ false }}">
+<div style="background: #EEF2F9; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.7">
+<strong>De onde vem</strong><span>{{ why }}</span>
+<strong>Passo a passo</strong><span style="white-space: pre-line">{{ steps }}</span>
+<strong>Bizuu de prova</strong><span>{{ tip }}</span>
+</div>
+</sc-if>
+<button type="button" onClick="{{ next }}" style="min-height: 48px; border: none; border-radius: 8px; background: #0B1F3A; color: #FFFFFF; font-size: 15px; font-weight: 800">{{ nextLabel }}</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<div style="background: #0B1F3A; color: #FFFFFF; border-radius: 14px; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+<h2 style="margin: 0; font-size: 26px; color: #F2B705">Simulado concluído</h2>
+<p style="margin: 0; font-size: 20px; font-weight: 700">Você acertou {{ score }} de {{ total }}.</p>
+<button type="button" onClick="{{ restart }}" style="min-height: 48px; padding: 0 28px; border: none; border-radius: 8px; background: #F2B705; color: #0B1F3A; font-weight: 800">Refazer estas questões</button>
+<button type="button" onClick="{{ back }}" style="min-height: 48px; padding: 0 28px; border: 2px solid #FFFFFF; border-radius: 8px; background: #0B1F3A; color: #FFFFFF; font-weight: 700">Novo simulado</button>
+</div>
+</sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{ isNews }}" hint-placeholder-val="{{ false }}">
+<main style="max-width: 1140px; margin: 0 auto; padding: 40px 20px; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 32px; font-weight: 900">Notícias, datas e dicas</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3B4A66">Provas em que a Matemática faz diferença. Datas conferidas em 30/11/2026: confirme sempre no site oficial antes de se programar.</p>
+</div>
+
+<sc-if value="{{ hasNext }}" hint-placeholder-val="{{ true }}">
+<section style="background: #F2B705; border-radius: 16px; padding: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+<div style="background: #0B1F3A; color: #FFFFFF; border-radius: 14px; min-width: 130px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="font-size: 44px; font-weight: 900; color: #F2B705; line-height: 1">{{ nextBig }}</span>
+<span style="font-size: 13px; font-weight: 700">{{ nextSmall }}</span>
+</div>
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 2px">PRÓXIMO COMPROMISSO</span>
+<span style="font-size: 22px; font-weight: 800; line-height: 1.3">{{ nextTitle }}</span>
+<span style="font-size: 15px; font-weight: 600">{{ nextDate }}</span>
+</div>
+</section>
+</sc-if>
+
+<section style="display: flex; flex-direction: column; gap: 18px">
+<div role="group" aria-label="Filtrar por categoria" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+<button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 2px solid #0B1F3A; font-size: 14px; font-weight: 700; background: {{ f.bg }}; color: {{ f.fg }}">{{ f.label }}</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; align-items: start">
+<sc-for list="{{ events }}" as="e" hint-placeholder-count="6">
+<article style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+<sc-if value="{{ e.artEnem }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 320 120" aria-hidden="true" style="display: block; width: 100%; height: auto; background: #0B1F3A"><path d="M30 100H290M30 100V15" stroke="#D6DEEC" stroke-width="2" fill="none"/><g fill="#F2B705"><rect x="55" y="72" width="28" height="28"/><rect x="105" y="55" width="28" height="45"/><rect x="155" y="42" width="28" height="58"/><rect x="205" y="24" width="28" height="76"/></g><path d="M69 60L119 43L169 30L219 12L270 18" stroke="#FFFFFF" stroke-width="3" fill="none"/></svg></sc-if><sc-if value="{{ e.artVest }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 320 120" aria-hidden="true" style="display: block; width: 100%; height: auto; background: #0B1F3A"><g fill="#F2B705"><path d="M95 45L160 14L225 45Z"/><rect x="100" y="50" width="120" height="8"/><rect x="108" y="62" width="12" height="34"/><rect x="138" y="62" width="12" height="34"/><rect x="170" y="62" width="12" height="34"/><rect x="200" y="62" width="12" height="34"/><rect x="92" y="98" width="136" height="9"/></g><path d="M20 100Q48 10 76 100" stroke="#FFFFFF" stroke-width="3" fill="none"/><path d="M245 100L300 100L300 45Z" stroke="#FFFFFF" stroke-width="3" fill="none"/></svg></sc-if><sc-if value="{{ e.artMil }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 320 120" aria-hidden="true" style="display: block; width: 100%; height: auto; background: #0B1F3A"><path d="M160 12L172 47H209L179 68L190 104L160 82L130 104L141 68L111 47H148Z" fill="#F2B705"/><g stroke="#FFFFFF" stroke-width="3" fill="none"><circle cx="55" cy="60" r="34"/><path d="M55 60L79 36M21 60H89M55 26V94"/><path d="M240 96L268 24L296 96M251 70H285"/></g></svg></sc-if><sc-if value="{{ e.artConc }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 320 120" aria-hidden="true" style="display: block; width: 100%; height: auto; background: #0B1F3A"><g stroke="#FFFFFF" stroke-width="3" fill="none"><rect x="30" y="20" width="80" height="84" rx="8"/><path d="M45 38H95M45 62H55M65 62H75M85 62H95M45 82H55M65 82H75M85 82H95"/><path d="M140 100Q210 96 285 18"/><path d="M265 18H285V38"/></g><g fill="#F2B705"><circle cx="165" cy="82" r="11"/><circle cx="210" cy="64" r="15"/><circle cx="255" cy="82" r="11"/></g></svg></sc-if>
+<div style="padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 20px; font-weight: 900">{{ e.date }}</span><span style="background: {{ e.badgeBg }}; color: {{ e.badgeFg }}; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 800">{{ e.status }}</span></div>
+<h2 style="margin: 0; font-size: 18px; font-weight: 800; line-height: 1.35">{{ e.title }}</h2>
+<button type="button" onClick="{{ e.toggle }}" aria-expanded="{{ e.open }}" style="min-height: 44px; border: 2px solid #0B1F3A; border-radius: 8px; background: #FFFFFF; color: #0B1F3A; font-size: 14px; font-weight: 700">{{ e.button }}</button>
+<sc-if value="{{ e.open }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.6">
+<span>{{ e.info }}</span>
+<div style="background: #EEF2F9; border-radius: 10px; padding: 12px"><strong>Onde entra a Matemática: </strong>{{ e.math }}</div>
+<span style="font-size: 12px; color: #3B4A66">{{ e.source }}</span>
+<a href="{{ e.url }}" target="_blank" style="display: flex; align-items: center; justify-content: center; min-height: 44px; background: #0B1F3A; color: #FFFFFF; border-radius: 8px; font-weight: 700; text-decoration: none">{{ e.link }}</a>
+</div>
+</sc-if>
+</div>
+</article>
+</sc-for>
+</div>
+<sc-if value="{{ noEvents }}" hint-placeholder-val="{{ false }}">
+<p role="status" style="margin: 0; font-weight: 600">Nenhuma data futura nesta categoria. Veja o calendário de referência abaixo ou as datas encerradas.</p>
+</sc-if>
+<button type="button" onClick="{{ togglePast }}" aria-pressed="{{ showPast }}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px solid #7E8CA8; border-radius: 8px; background: #FFFFFF; color: #0B1F3A; font-size: 13px; font-weight: 700">{{ pastLabel }}</button>
+</section>
+
+<sc-if value="{{ showRef }}" hint-placeholder-val="{{ true }}">
+<section style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 800">Militares: quando aconteceu na última edição</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #3B4A66">Datas de 2026, para você planejar o estudo. Não são as datas do próximo concurso: aguarde o novo edital. Parte delas vem de portais de notícias.</p>
+<div role="group" aria-label="Escolher concurso militar" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ mils }}" as="f" hint-placeholder-count="5">
+<button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 2px solid #0B1F3A; font-size: 14px; font-weight: 700; background: {{ f.bg }}; color: {{ f.fg }}">{{ f.label }}</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+<sc-for list="{{ milSteps }}" as="m" hint-placeholder-count="3">
+<div style="border-top: 6px solid #F2B705; background: #EEF2F9; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 700; color: #3B4A66">{{ m.what }}</span><span style="font-size: 17px; font-weight: 800">{{ m.when }}</span></div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 800">Dicas do Bizuu</h2>
+<p style="margin: 0; font-size: 14px; color: #3B4A66">Toque no cartão para ver de onde vem a fórmula.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: start">
+<sc-for list="{{ tipsList }}" as="d" hint-placeholder-count="4">
+<button type="button" onClick="{{ d.pick }}" aria-expanded="{{ d.open }}" style="text-align: left; background: #0B1F3A; color: #FFFFFF; border: 3px solid #F2B705; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 13px; font-weight: 800; color: #F2B705">{{ d.theme }}</span>
+<span style="font-size: 22px; font-weight: 900; line-height: 1.35">{{ d.formula }}</span>
+<sc-if value="{{ d.open }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; line-height: 1.7; white-space: pre-line">{{ d.demo }}</span></sc-if>
+<span style="font-size: 12px; font-weight: 700; color: #D6DEEC">{{ d.action }}</span>
+</button>
+</sc-for>
+</div>
+</section>
+</main>
+</sc-if>
+
+<sc-if value="{{ isJogo }}" hint-placeholder-val="{{ false }}">
+<main style="max-width: 1140px; margin: 0 auto; padding: 40px 20px 56px; display: flex; flex-direction: column; gap: 24px">
+<section style="background: #0B1F3A; border-bottom: 4px solid #F2B705; border-radius: 16px; padding: 32px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #F2B705">EDUCAÇÃO FINANCEIRA</span>
+<h1 style="margin: 0; font-size: 34px; font-weight: 900; color: #FFFFFF">Jogo da Vida Adulta</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #D6DEEC; max-width: 620px">Estágio, república, cartão e primeiro investimento. Resolva desafios de matemática e descubra para onde vai o seu dinheiro.</p>
+<a href="https://claude.ai/artifact/CNFYAvC6hqzJsEuxe65H5g" target="_blank" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 32px; border-radius: 10px; background: #F2B705; color: #0B1F3A; font-size: 17px; font-weight: 800; text-decoration: none">Jogar agora</a>
+<span style="font-size: 14px; color: #D6DEEC">5 fases · 3 níveis em cada uma · passo a passo após cada resposta</span>
+</section>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; color: #3B4A66; letter-spacing: 1px">FASE 1</span>
+<h2 style="margin: 0; font-size: 19px; font-weight: 800">Orçamento</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3B4A66">Anote o que entra e o que sai.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; color: #3B4A66; letter-spacing: 1px">FASE 2</span>
+<h2 style="margin: 0; font-size: 19px; font-weight: 800">Cartão e dívidas</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3B4A66">Fatura, rotativo e juros que se acumulam.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; color: #3B4A66; letter-spacing: 1px">FASE 3</span>
+<h2 style="margin: 0; font-size: 19px; font-weight: 800">Compras e parcelas</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3B4A66">À vista ou parcelado? Quanto custa de verdade?</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; color: #3B4A66; letter-spacing: 1px">FASE 4</span>
+<h2 style="margin: 0; font-size: 19px; font-weight: 800">Investir</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3B4A66">Juros compostos a seu favor e metas.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; color: #3B4A66; letter-spacing: 1px">FASE 5</span>
+<h2 style="margin: 0; font-size: 19px; font-weight: 800">Primeiro emprego</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3B4A66">Do salário bruto ao líquido: INSS, IR, FGTS e férias.</p>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; font-weight: 700">Regra de ouro: nunca gaste mais do que ganha.</p>
+</main>
+</sc-if>
+
+<sc-if value="{{ isCursos }}" hint-placeholder-val="{{ false }}">
+<main style="max-width: 1140px; margin: 0 auto; padding: 40px 20px 56px; display: flex; flex-direction: column; gap: 24px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 900">Cursos</h1>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; align-items: start">
+<section style="background: #FFFFFF; border: 1px solid #D5DCE8; border-top: 6px solid #F2B705; border-radius: 16px; padding: 28px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #3B4A66">CONCURSOS PÚBLICOS</span>
+<h2 style="margin: 0; font-size: 24px; font-weight: 900; line-height: 1.25">Estatística para Concursos Públicos</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #3B4A66">Videoaulas e PDFs com teoria e exercícios comentados.</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px"><li style="background: #F4F6FA; border: 1px solid #D5DCE8; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Estatística descritiva</li><li style="background: #F4F6FA; border: 1px solid #D5DCE8; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Tabelas e gráficos</li><li style="background: #F4F6FA; border: 1px solid #D5DCE8; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Tendência central</li><li style="background: #F4F6FA; border: 1px solid #D5DCE8; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Variabilidade</li><li style="background: #F4F6FA; border: 1px solid #D5DCE8; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Regressão e correlação</li><li style="background: #F4F6FA; border: 1px solid #D5DCE8; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Amostragem</li><li style="background: #F4F6FA; border: 1px solid #D5DCE8; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Probabilidade</li><li style="background: #F4F6FA; border: 1px solid #D5DCE8; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Distribuição normal</li><li style="background: #F4F6FA; border: 1px solid #D5DCE8; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Inferência estatística</li><li style="background: #F4F6FA; border: 1px solid #D5DCE8; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Qui-quadrado</li><li style="background: #F4F6FA; border: 1px solid #D5DCE8; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Números índices</li><li style="background: #F4F6FA; border: 1px solid #D5DCE8; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Exercícios resolvidos</li></ul>
+<a href="https://go.hotmart.com/E73876933P" target="_blank" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 10px; background: #F2B705; color: #0B1F3A; font-size: 16px; font-weight: 800; text-decoration: none">Ver curso na Hotmart</a>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #D5DCE8; border-top: 6px solid #F2B705; border-radius: 16px; padding: 28px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #3B4A66">ENEM</span>
+<h2 style="margin: 0; font-size: 24px; font-weight: 900; line-height: 1.25">ENEM em Matemática: Rumo ao 1000</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #3B4A66">Intensivão de Matemática para o ENEM.</p>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; font-weight: 700">
+<li>Videoaulas curtas e listas de exercícios comentadas</li>
+<li>Bizus exclusivos para membros</li>
+<li>Grupo no Telegram com listas de nível médio e difícil</li>
+</ul>
+<a href="https://go.hotmart.com/M58944317H?dp=1" target="_blank" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 10px; background: #F2B705; color: #0B1F3A; font-size: 16px; font-weight: 800; text-decoration: none">Ver curso do ENEM na Hotmart</a>
+</section>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}">
+<main style="max-width: 1140px; margin: 0 auto; padding: 64px 20px; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 900">{{ pageTitle }}</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #3B4A66">{{ pageText }}</p>
+<div style="border: 2px dashed #7E8CA8; border-radius: 14px; padding: 48px 24px; text-align: center; font-weight: 700">Aba em construção</div>
+</main>
+</sc-if>
+
+<footer style="background: #0B1F3A; border-top: 4px solid #F2B705">
+<div style="max-width: 1140px; margin: 0 auto; padding: 32px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<span style="color: #FFFFFF; font-weight: 700">Siga @bizuudoledu</span>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="https://www.youtube.com/@bizuudoledu" target="_blank" style="background: #F2B705; color: #0B1F3A; padding: 14px 20px; border-radius: 8px; font-weight: 700; text-decoration: none">YouTube</a>
+<a href="https://www.instagram.com/bizuudoledu" target="_blank" style="background: #F2B705; color: #0B1F3A; padding: 14px 20px; border-radius: 8px; font-weight: 700; text-decoration: none">Instagram</a>
+<a href="https://www.tiktok.com/@bizuudoledu" target="_blank" style="background: #F2B705; color: #0B1F3A; padding: 14px 20px; border-radius: 8px; font-weight: 700; text-decoration: none">TikTok</a>
+</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1800}}'>
+class Component extends DCLogic {
+state = { tab: 'inicio', choice: null, i: 0, sel: null, open: false, score: 0, end: false, ids: null, block: 'todos', level: 'Todos', qty: 5, cat: 'Todos', openEv: null, past: false, mil: 'EEAR', tipOpen: null };
+renderVals() {
+const pages = [
+{ id: 'inicio', label: 'Início', text: '' },
+{ id: 'agenda', label: 'Notícias e Datas', text: '' },
+{ id: 'sim', label: 'Questões e Simulados', text: 'Provas anteriores com correção e demonstração.' },
+{ id: 'jogo', label: 'Jogo da Vida Adulta', text: 'Simulador de educação financeira.' },
+{ id: 'cursos', label: 'Cursos', text: 'ENEM em Matemática: Rumo ao 1000 e Estatística para Concursos Públicos.' },
+{ id: 'apostilas', label: 'Apostilas', text: 'Matemática e Educação Financeira.' }
+];
+const go = (id) => () => this.setState({ tab: id });
+const cur = pages.find((p) => p.id === this.state.tab);
+const ch = this.state.choice;
+const letters = ['A) R$ 180,00', 'B) R$ 198,00', 'C) R$ 200,00', 'D) R$ 202,00', 'E) R$ 220,00'];
+const QS = [{"num": 136, "level": "Médio", "topic": "Circunferência", "statement": "No entorno de uma lagoa circular, cujo raio mede 1 km, há um uma ciclovia. Devido aos frequentes roubos de bicicleta, a prefeitura planeja alocar policiais em posições estratégicas para patrulhar essa ciclovia, de forma a torná-la totalmente protegida. Um ponto da ciclovia é considerado protegido se houver pelo menos um policial a, no máximo, 200 m de distância daquele ponto, posicionado sobre a ciclovia. A figura ilustra um ponto P sobre a ciclovia, que estará protegido se houver pelo menos um policial posicionado sobre a região de cor cinza escuro.\nDesconsidere a largura da pista da ciclovia e utilize 3 como aproximação para π.\n\nNessas condições, a quantidade mínima necessária de policiais a serem alocados ao longo dessa ciclovia para torná-la protegida é", "alts": ["4.", "8.", "15.", "30.", "60."], "correct": 2, "why": "O comprimento da circunferência é C = 2πr, pois π é a razão entre o comprimento e o diâmetro. Cada policial protege 200 m para cada lado, ou seja, um arco de 400 m.", "steps": "r = 1 km = 1 000 m\nC = 2 · 3 · 1 000 = 6 000 m\nPoliciais: 6 000 / 400 = 15", "tip": "O alcance é para os dois lados: divida por 400, e não por 200.", "fig": "/_blob/a619f27d26bfabf4236b0a4bae278bda", "figalt": "Lagoa circular com ciclovia; ponto P no centro de um arco cinza que se estende 200 m para cada lado.", "imgs": [], "credit": ""}, {"num": 137, "level": "Médio", "topic": "Porcentagem", "statement": "Em um laboratório, um recipiente contém 10 litros de uma solução composta apenas pelas substâncias S₁ e S₂. Dessa solução, 99,95% é de S₁. Uma quantidade de S₁ será retirada dessa solução, mantendo a quantidade inicial de S₂, de modo que 99,90% da nova solução seja de S₁.\n\nQual é a quantidade de S₁, em litro, que será retirada?", "alts": ["0,0050", "0,0100", "0,5000", "4,9775", "5,0000"], "correct": 4, "why": "Como S₂ não muda, ela liga a solução antiga à nova: a mesma quantidade passa a representar uma porcentagem maior de um volume menor.", "steps": "S₂ = 0,05% de 10 L = 0,005 L\nNa nova solução, S₂ = 0,10% de V\n0,001 · V = 0,005, então V = 5 L\nRetirado de S₁: 10 − 5 = 5 L", "tip": "Trabalhe com o que fica constante. A porcentagem de S₂ dobrou, então o volume total caiu pela metade.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 138, "level": "Fácil", "topic": "Operações", "statement": "Uma distribuidora de combustível possui caminhões-tanque com capacidade de 30 000 litros cada. Em qualquer transporte realizado por esses caminhões, um mesmo volume de combustível é descartado, pois fica com muitas impurezas. Esse volume descartado independe da quantidade transportada.\nUm posto de combustível encomendou 10 000 litros de gasolina dessa distribuidora, que enviou 10 200 litros, considerando o volume descartado no transporte. Mesmo assim, a quantidade de gasolina entregue ao posto foi de 9 900 litros.\nEm um novo pedido, esse posto solicitou que fosse entregue exatamente o dobro do volume de gasolina encomendado no pedido anterior.\n\nUtilizando o mesmo caminhão da entrega anterior, qual é o volume mínimo de gasolina, em litro, que a distribuidora deverá enviar para garantir a entrega da quantidade encomendada nesse novo pedido?", "alts": ["20 100", "20 200", "20 300", "20 400", "20 600"], "correct": 2, "why": "O descarte é uma parcela fixa: enviado = entregue + descartado. Como não depende da carga, não se trata de proporção.", "steps": "Descarte: 10 200 − 9 900 = 300 L\nNovo pedido: 2 · 10 000 = 20 000 L\nEnviar: 20 000 + 300 = 20 300 L", "tip": "Cuidado com a armadilha: não dobre o descarte.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 139, "level": "Fácil", "topic": "Mediana", "statement": "Uma empresa de tecnologia vai padronizar a velocidade de conexão de internet que oferece a seus clientes em dez cidades. A direção da empresa decide que seu novo padrão de velocidade de referência será a mediana dos valores das velocidades de referência de conexões nessas dez cidades. Esses valores, em megabyte por segundo (MB/s), são apresentados no quadro.\n\nA velocidade de referência, em megabyte por segundo, a ser adotada por essa empresa é", "alts": ["360.", "370.", "380.", "390.", "400."], "correct": 2, "why": "A mediana divide os dados ordenados em duas metades. Com quantidade par de valores, é a média dos dois centrais.", "steps": "Ordem: 320, 340, 350, 360, 380, 380, 390, 390, 390, 400\nCentrais (5º e 6º): 380 e 380\nMediana: (380 + 380) / 2 = 380", "tip": "Ordene antes. E não confunda com a moda, que é 390.", "fig": "/_blob/39ec994a8bcf3ae5f59cb971a1bec678", "figalt": "Quadro de velocidades em MB/s: C1 390, C2 380, C3 320, C4 390, C5 340, C6 380, C7 390, C8 400, C9 350, C10 360.", "imgs": [], "credit": ""}, {"num": 140, "level": "Fácil", "topic": "Multiplicação e comparação", "statement": "Na cantina de uma escola, há cinco alimentos vendidos em pacotes com diferentes quantidades de porções.\nAs informações nutricionais contidas nos rótulos desses produtos estão indicadas nas imagens.\nUma estudante opta sempre pelo alimento com a menor quantidade total de sódio por pacote.\n\nQual desses produtos deve ser o escolhido pela estudante?", "alts": ["Batata chips.", "Palitos salgados.", "Biscoito multigrãos.", "Biscoito de polvilho.", "Biscoito de água e sal."], "correct": 0, "why": "O total do pacote é a soma de porções iguais: porções por pacote · sódio por porção.", "steps": "Batata chips: 3 · 170 = 510 mg\nPalitos: 4 · 501 = 2 004 mg\nMultigrãos: 8 · 264 = 2 112 mg\nPolvilho: 6 · 175 = 1 050 mg\nÁgua e sal: 5 · 166 = 830 mg", "tip": "A massa em gramas é distrator. O menor sódio por porção (água e sal) não dá o menor total.", "fig": "/_blob/cd51089b11ccd4c604d46dce70f9fd1d", "figalt": "Rótulos: batata chips, 3 porções, 170 mg por porção; palitos salgados, 4 porções, 501 mg; multigrãos, 8 porções, 264 mg; polvilho, 6 porções, 175 mg; água e sal, 5 porções, 166 mg.", "imgs": [], "credit": ""}, {"num": 141, "level": "Médio", "topic": "Geometria espacial", "statement": "Uma fábrica utilizou uma impressora 3D para produzir o protótipo de uma peça. O protótipo tem forma de um poliedro convexo, obtido pela justaposição de dois sólidos distintos, um com a forma de um prisma hexagonal regular reto e o outro com a forma de um tronco de pirâmide hexagonal reta. A base maior do tronco de pirâmide coincide com uma das bases do prisma.\nApós a impressão do protótipo, ele foi encaminhado ao setor de customização para realização da pintura de sua superfície. O critério definido para realização da pintura considera que faces congruentes entre si devem ser pintadas com uma mesma cor, e faces não congruentes entre si devem apresentar cores distintas.\n\nQual é a quantidade de cores utilizadas para pintar o protótipo?", "alts": ["9", "8", "6", "4", "3"], "correct": 3, "why": "As bases que se encaixam ficam no interior da peça e deixam de ser faces. A regularidade garante que as faces laterais de cada sólido sejam congruentes.", "steps": "6 retângulos laterais do prisma: 1 cor\n6 trapézios laterais do tronco: 1 cor\nHexágono livre do prisma (maior): 1 cor\nBase menor do tronco: 1 cor\nTotal: 4 cores", "tip": "Conte tipos de faces visíveis, e não a quantidade de faces.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 142, "level": "Fácil", "topic": "Leitura de gráfico", "statement": "Pesquisas na área de neurobiologia confirmam que a prática meditativa é responsável por diminuir consideravelmente a frequência respiratória para praticantes avançados, que, após iniciarem a meditação, têm suas frequências respiratórias reduzidas até se estabilizarem em um nível mais baixo. O gráfico apresenta a relação da frequência respiratória, em incursões de respirações por minuto (rpm), em relação ao tempo, em minuto, de um praticante avançado, em que (f₁) representa a frequência no instante t₁, no qual se inicia a prática meditativa; e (f₂), a frequência no instante t₂, a partir do qual esta se estabiliza durante a meditação.\n\nA partir do instante t₁, em que se inicia a prática meditativa, o comportamento da frequência respiratória, em relação ao tempo,", "alts": ["mantém-se constante.", "é diretamente proporcional ao tempo.", "é inversamente proporcional ao tempo.", "diminui até o instante t₂, a partir do qual se torna constante.", "diminui de forma proporcional ao tempo, tanto entre t₁ e t₂ quanto após t₂."], "correct": 3, "why": "Em um gráfico, curva que desce indica função decrescente; trecho horizontal indica função constante. Proporcionalidade exigiria uma razão ou um produto constante.", "steps": "De t₁ a t₂: a curva desce, logo a frequência diminui\nApós t₂: o trecho é horizontal, logo ela é constante", "tip": "Diminuir não significa ser inversamente proporcional.", "fig": "/_blob/aa364cbd37bfd3db69d6d11fc3724021", "figalt": "Frequência constante em f1 até t1, decrescente em curva até t2 e constante em f2 depois.", "imgs": [], "credit": "Gráfico: disponível em www.redepsi.com.br. Acesso em: 3 dez. 2018 (adaptado)."}, {"num": 143, "level": "Fácil", "topic": "Números decimais", "statement": "No atletismo, um grande desafio da prova de 100 metros rasos é a sua conclusão num tempo abaixo da marca de referência dos 10,00 segundos. Vários atletas já alcançaram esse feito. Em 2009, o jamaicano Usain Bolt estabeleceu o recorde mundial masculino dessa prova, com o tempo de 9,58 segundos.\n\nQual é a diferença, em segundo, entre a marca de referência e a marca estabelecida por Usain Bolt em 2009?", "alts": ["0,02", "0,42", "0,52", "1,02", "1,42"], "correct": 1, "why": "Na subtração de decimais, alinhamos as vírgulas para operar ordens iguais: centésimos com centésimos.", "steps": "10,00 − 9,58 = 0,42 s", "tip": "Quanto falta para 9,58 chegar a 10? 0,02 até 9,60 e mais 0,40: total 0,42.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 144, "level": "Difícil", "topic": "Coordenadas no espaço", "statement": "Em um jogo de computador, um cubo se encontra inicialmente posicionado conforme indicado na figura.\nCada deslocamento efetuado por esse cubo se dá sempre em uma das direções definidas pelos três eixos coordenados. Ao se movimentar a partir da posição inicial, esse cubo se aproximou 3 unidades do plano yz, se afastou 5 unidades do plano xz e se aproximou 4 unidades do plano xy.\n\nA figura que apresenta as projeções ortogonais desse cubo sobre os três planos coordenados, após efetuar as movimentações descritas, é", "alts": ["Figura A", "Figura B", "Figura C", "Figura D", "Figura E"], "correct": 4, "why": "A distância ao plano yz é a coordenada x; ao plano xz, a coordenada y; ao plano xy, a coordenada z. Aproximar diminui a coordenada e afastar aumenta.", "steps": "x diminui 3 unidades\ny aumenta 5 unidades\nz diminui 4 unidades\nNa parede do fundo (yz), o quadrado vai 5 colunas para a direita e 4 linhas para baixo.\nNo plano xz, ele fica 3 unidades mais perto do eixo z. Isso corresponde à figura E.", "tip": "Comece pela parede do fundo (+5 em y, −4 em z) para eliminar alternativas e depois confira o x.", "fig": "/_blob/8e3c99debb56182eb9f254277745be53", "figalt": "Sistema de eixos x, y, z com um cubo e suas três projeções na posição inicial.", "imgs": ["/_blob/9cc71e696a663b8baab2774144278007", "/_blob/da0998c6bb6411fcafb1ee5a1f9d9faa", "/_blob/22562bb1450cfbced22ad040cb4928e2", "/_blob/6aa8438f7a402ba4a4115cce6851b69f", "/_blob/46f414932c0a3de52f87dd0fe98fab0f"], "credit": ""}, {"num": 145, "level": "Médio", "topic": "Probabilidade e porcentagem", "statement": "A reportagem de uma revista abordou o uso de redes sociais pelos internautas brasileiros. Alguns dos dados apurados pela reportagem estão apresentados no infográfico.\n\nSegundo os dados do infográfico, ao se escolher aleatoriamente um internauta brasileiro no período ao qual se refere a reportagem, a probabilidade de ele ser um homem que acessa alguma rede social é", "alts": ["30/90", "36/100", "40/100", "40/90", "46/90"], "correct": 1, "why": "Queremos uma porcentagem de outra porcentagem: dos 90% que acessam redes, os homens são o complemento das mulheres.", "steps": "Homens entre os que acessam: 100% − 60% = 40%\n40% de 90% = 0,40 · 0,90 = 0,36 = 36/100", "tip": "O sorteio é entre todos os internautas, então o denominador é 100.", "fig": "/_blob/27b511a1e8eb6b2c256012636db29feb", "figalt": "Infográfico: 90% dos internautas brasileiros acessam redes sociais; 60% deles são mulheres.", "imgs": [], "credit": "Infográfico: disponível em http://revistagalileu.globo.com. Acesso em: 22 out. 2015 (adaptado)."}, {"num": 146, "level": "Fácil", "topic": "Razão e proporção", "statement": "Uma pessoa pretende instalar um kit de gás natural veicular (GNV) em seu carro. Na loja que escolheu para realizar a compra e instalação desse kit, havia cinco modelos de cilindro para armazenamento do gás, cujas capacidades, em metro cúbico, eram, respectivamente: 10, 14, 17, 21 e 25. O preço do cilindro é proporcional à sua capacidade. Esse carro rodará 30 km diariamente, 7 dias por semana, e o consumo do GNV é de 1 m³ a cada 13 km rodados. A pessoa escolherá o modelo de cilindro de menor preço e que garanta apenas um abastecimento semanal.\n\nNessas condições, qual será a capacidade, em metro cúbico, do cilindro escolhido por essa pessoa?", "alts": ["10", "14", "17", "21", "25"], "correct": 2, "why": "Distância e consumo são diretamente proporcionais: cada 13 km exigem 1 m³.", "steps": "Distância semanal: 30 · 7 = 210 km\nConsumo: 210 / 13 ≈ 16,15 m³\nMenor cilindro suficiente: 17 m³", "tip": "Arredonde para cima: 14 m³ não dura a semana.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 147, "level": "Difícil", "topic": "Geometria analítica", "statement": "Em um jogo digital, há três personagens: um herói e dois vilões. A programação é feita de tal forma que o herói sempre será atacado pelo vilão que estiver mais próximo dele. Uma das maneiras de “confundir” os vilões é movimentar o herói por trajetórias que o mantenha equidistante dos vilões, gerando indefinição entre eles e, com isso, não sendo atacado.\nPara a programação de uma das etapas desse jogo, o programador considerou, no plano cartesiano, o quadrado STUV como a região de movimentação dos personagens, onde V e T representam as posições fixas dos vilões, e S, a posição inicial do herói, como apresentado na figura.\n\nQual é a equação da trajetória em que o herói poderá se movimentar sem ser atacado?", "alts": ["y = −3x + 20", "y = −3x + 16", "y = −3x − 20", "y = 3x + 16", "y = 3x − 16"], "correct": 0, "why": "Os pontos equidistantes de T e V formam a mediatriz de TV. No quadrado, as diagonais são perpendiculares e se cortam ao meio, logo a mediatriz é a reta SU.", "steps": "SV = (2, 4); o lado ST é perpendicular e igual: (−4, 2)\nT = (6 − 4, 2 + 2) = (2, 4)\nPonto médio de TV: (5, 5)\nInclinação de TV: (6 − 4)/(8 − 2) = 1/3\nInclinação da mediatriz: −3\ny − 5 = −3(x − 5), então y = −3x + 20", "tip": "S pertence à trajetória: teste (6; 2). Só y = −3x + 20 funciona.", "fig": "/_blob/533c6ce863c5909b411b9affc33d9bc1", "figalt": "Quadrado STUV no plano cartesiano, com S(6; 2) e V(8; 6).", "imgs": [], "credit": ""}, {"num": 148, "level": "Fácil", "topic": "Gráficos", "statement": "Uma livraria comercializa livros dos seguintes gêneros literários: ficção científica, autoajuda, romance e biografia. O gráfico apresenta o estoque dos livros que essa livraria tem, por gênero literário e por nacionalidade do autor, bem como a demanda por gênero literário, obtida por meio de uma enquete feita com seus clientes habituais.\nO gerente da livraria fará a encomenda de novos exemplares somente do gênero cuja quantidade em estoque seja insuficiente para atender a demanda constatada pela enquete.\n\nO gênero de livro do qual o gerente deverá encomendar mais exemplares é", "alts": ["ficção, pois é o que apresenta maior demanda.", "biografia, pois é o gênero que tem a menor demanda.", "autoajuda, pois a quantidade em estoque é inferior à demanda.", "biografia, pois é o gênero que tem a menor quantidade de livros em estoque.", "romance, pois é o que apresenta o menor estoque de livros de autores brasileiros."], "correct": 2, "why": "O estoque de um gênero é a soma das duas barras; só falta livro quando essa soma é menor que a demanda.", "steps": "Ficção: 80 + 120 = 200, demanda 160\nAutoajuda: 50 + 80 = 130, demanda cerca de 136\nRomance: 40 + 105 = 145, demanda 140\nBiografia: cerca de 96, demanda 80\nSó em autoajuda o estoque é insuficiente", "tip": "Procure o único ponto da linha acima da soma das barras.", "fig": "/_blob/7922034ba4e062149376a28b0be52063", "figalt": "Barras de estoque por autor brasileiro e estrangeiro e linha de demanda para quatro gêneros.", "imgs": [], "credit": ""}, {"num": 149, "level": "Fácil", "topic": "Porcentagem", "statement": "Uma escola de idiomas oferece cursos de inglês, espanhol, francês e alemão. Os gráficos apresentam a distribuição percentual das matrículas, por idioma, em 2023, e a distribuição da quantidade de matrículas, por idioma, em 2024.\nPara planejar as atividades de 2025, o gerente da escola estimou que o total de matrículas será o mesmo de 2024, e a distribuição percentual das matrículas, por idioma, será igual à registrada em 2023.\n\nSegundo essa estimativa, o número de matrículas no curso de francês para o ano de 2025 será", "alts": ["2.", "12.", "20.", "22.", "40."], "correct": 4, "why": "A porcentagem é uma parte de um total: combine o total de 2024 com o percentual de 2023.", "steps": "Total em 2024: 280 + 80 + 20 + 20 = 400\nFrancês: 10% de 400 = 40", "tip": "Para 10%, basta deslocar a vírgula uma casa.", "fig": "/_blob/d178fedeee12337b013ac78d7731d3aa", "figalt": "2023: inglês 60%, espanhol 25%, francês 10%, alemão 5%. 2024: 280, 80, 20 e 20 matrículas.", "imgs": [], "credit": ""}, {"num": 150, "level": "Fácil", "topic": "Escala", "statement": "O controle remoto de um carrinho de brinquedo vem equipado com uma tela que ajusta automaticamente a escala empregada na exibição de cada deslocamento. A tela apresenta a imagem do deslocamento, a escala utilizada na geração dessa imagem e o comprimento desse deslocamento, em centímetro, em conformidade com a escala empregada. As figuras representam a tela do controle remoto exibindo os dados de cinco deslocamentos realizados por esse carrinho.\n\nA opção que indica o deslocamento de maior comprimento realizado pelo carrinho de brinquedo é", "alts": ["I.", "II.", "III.", "IV.", "V."], "correct": 2, "why": "Na escala 1 : k, cada centímetro da tela representa k centímetros reais. Logo, real = desenho · k.", "steps": "I: 9 · 100 = 900 cm\nII: 5 · 300 = 1 500 cm\nIII: 5 · 600 = 3 000 cm\nIV: 3 · 700 = 2 100 cm\nV: 2 · 1 000 = 2 000 cm", "tip": "O maior desenho não indica o maior percurso: multiplique pela escala.", "fig": "/_blob/d1e117ed032efcca431d709e86d5df8f", "figalt": "Telas: I 9 cm, 1:100; II 5 cm, 1:300; III 5 cm, 1:600; IV 3 cm, 1:700; V 2 cm, 1:1000.", "imgs": [], "credit": ""}, {"num": 151, "level": "Difícil", "topic": "Poliedros e Euler", "statement": "A cúpula pentagonal giralongada é um poliedro de Johnson, cujas faces são polígonos regulares, mas que não é um poliedro de Platão, de Arquimedes, prisma ou antiprisma.\nAs figuras apresentam esse poliedro em duas posições e uma de suas planificações.\n\nQuantos vértices tem esse poliedro?", "alts": ["21", "25", "55", "80", "110"], "correct": 1, "why": "Cada aresta pertence a duas faces, então A é metade da soma dos lados. Em poliedros convexos vale a relação de Euler: V − A + F = 2.", "steps": "Faces: 25 triângulos, 5 quadrados, 1 pentágono e 1 decágono: F = 32\nA = (25·3 + 5·4 + 5 + 10)/2 = 110/2 = 55\nV = 2 + 55 − 32 = 25", "tip": "Não pare em 110 (soma dos lados) nem em 55 (arestas).", "fig": "/_blob/2ffb07f22706f08c4929ea8eefb02a11", "figalt": "Poliedro em duas posições e sua planificação com um decágono, um pentágono, cinco quadrados e vinte e cinco triângulos.", "imgs": [], "credit": ""}, {"num": 152, "level": "Fácil", "topic": "Regra de três composta", "statement": "Uma fábrica de tijolos ecológicos com 3 funcionários, cada um trabalhando 6 horas diárias, produz 720 unidades por dia. Para atender ao crescimento da demanda por esse tipo de tijolo, essa fábrica passou a ter 5 funcionários, cada um trabalhando 9 horas por dia, aumentando, assim, sua capacidade de produção. Todos os funcionários produzem igual quantidade de tijolos a cada hora, independentemente de trabalharem 6 ou 9 horas diárias.\n\nO número de tijolos fabricados diariamente após o aumento da capacidade de produção é", "alts": ["800.", "1 080.", "1 200.", "1 800.", "2 520."], "correct": 3, "why": "A produção é proporcional ao total de horas de trabalho: funcionários · horas.", "steps": "Antes: 3 · 6 = 18 horas de trabalho\nPor hora: 720 / 18 = 40 tijolos\nDepois: 5 · 9 = 45 horas\nProdução: 45 · 40 = 1 800", "tip": "720 · (5/3) · (9/6) = 1 800.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 153, "level": "Fácil", "topic": "Códigos e contagem", "statement": "Para acompanhar o fluxo de visitantes em seu prédio, uma empresa estabeleceu um código de identificação para a visitação. De acordo com a regra estabelecida, cada visitante será identificado com um código sequencial numérico com 7 dígitos, determinado, da esquerda para a direita, da seguinte forma:\n• o primeiro dígito indica o andar ao qual o visitante se dirige, que é um número de 1 a 4;\n• os dois próximos dígitos correspondem ao número do setor da empresa ao qual o visitante se destina. Esse número varia de 01 a 20;\n• os três dígitos seguintes correspondem ao número do funcionário da empresa com quem o visitante irá se reunir. Esse número varia de 001 a 135;\n• o último dígito indica se o visitante chegou à empresa pela manhã, dígito 0, ou à tarde, dígito 1.\nUm visitante chegou à empresa às 10 horas da manhã para se reunir com o funcionário identificado pelo número 109, que trabalha no setor 08 da empresa, localizado no 2º andar.\n\nO código de identificação desse visitante é", "alts": ["0109082.", "0281090.", "1010982.", "2081090.", "2810910."], "correct": 3, "why": "O código é posicional: cada bloco ocupa um lugar fixo.", "steps": "Andar: 2\nSetor: 08\nFuncionário: 109\nManhã: 0\nCódigo: 2 08 109 0 = 2081090", "tip": "O primeiro dígito vai de 1 a 4 e o último é 0: só sobra uma alternativa que começa com 2 e mantém o 08.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 154, "level": "Médio", "topic": "Probabilidade e permutação", "statement": "Quatro candidatos se apresentaram para realizar a prova de um concurso. Antes de iniciar a prova, os celulares dos quatro candidatos foram recolhidos pelo aplicador, que os guardou, cada um, dentro de um envelope preto. Ao término da prova, o aplicador devolveu os quatro envelopes com os celulares aos quatro candidatos, de maneira aleatória, já que não havia feito a identificação dos envelopes.\n\nA probabilidade de que todos os candidatos tenham recebido de volta os envelopes com os seus respectivos celulares é", "alts": ["1/2", "1/10", "1/16", "1/24", "1/256"], "correct": 3, "why": "Distribuir 4 envelopes a 4 pessoas é permutar: 4 opções para o primeiro, 3 para o segundo, 2 para o terceiro e 1 para o último.", "steps": "Casos possíveis: 4! = 4 · 3 · 2 · 1 = 24\nCaso favorável: 1\nP = 1/24", "tip": "Em sequência: 1/4 · 1/3 · 1/2 · 1 = 1/24.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 155, "level": "Médio", "topic": "Gráficos combinados", "statement": "Em uma escola, todos os estudantes do ensino médio praticam uma das três modalidades esportivas oferecidas como atividade física, e cada um deles pratica somente uma dessas atividades. Os gráficos trazem alguns dados relativos aos quantitativos de estudantes que praticam essas modalidades esportivas nessa escola, apesar de algumas quantidades não terem sido informadas.\n\nQual é a quantidade de estudantes no ensino médio dessa escola?", "alts": ["720", "360", "320", "288", "240"], "correct": 1, "why": "As barras mostram proporções mesmo sem números: cada linha da grade vale a mesma quantidade u. A pizza fornece o valor real do basquete.", "steps": "Basquete: 1 + 3 + 4 = 8u = 80, então u = 10\nFutebol: 7 + 6 + 5 = 18u\nVôlei: 3 + 3 + 4 = 10u\nTotal: 36u = 360", "tip": "Futebol é metade: 2 · 18 · 10 = 360.", "fig": "/_blob/edbf9e80f63f49f5c4a854e9dbc8fe30", "figalt": "Barras por série de futebol, vôlei e basquete e gráfico de setores com 80 estudantes no basquete; futebol ocupa metade.", "imgs": [], "credit": ""}, {"num": 156, "level": "Difícil", "topic": "Trigonometria e vetores", "statement": "O dono de uma embarcação deve partir do ponto P e chegar ao ponto R por meio de dois deslocamentos lineares e navegando a uma velocidade constante. Essa viagem será feita durante a noite, e como ele dispõe somente de uma bússola e de um relógio, planejou sua rota da seguinte forma:\n1º – partir do ponto P na direção 110 e navegar por 4 horas, alcançando um ponto Q;\n2º – partir do ponto Q na direção 90 e navegar por 2 horas, alcançando o ponto de destino R.\nNo entanto, ao direcionar o barco para o primeiro deslocamento, o fez na direção 340, em vez de 110. Com isso, realizou os seguintes deslocamentos:\n1º – partiu do ponto P na direção 340 e navegou por 4 horas, alcançando um ponto S;\n2º – partiu do ponto S na direção 90 e navegou por 2 horas, alcançando o ponto T.\nA figura apresenta a bússola, a rota planejada e a rota executada.\nO dono da embarcação só percebeu o equívoco ao chegar ao ponto T. Com isso, agora ele precisa definir a direção e o tempo de navegação que lhe permita, partindo do ponto T, chegar ao ponto de destino R por meio de uma rota retilínea.\nConsidere 0,64 como aproximação para cos 50°.\n\nA direção e o tempo aproximado de navegação que o dono da embarcação deve utilizar são, respectivamente,", "alts": ["135 e 7 horas e 15 minutos.", "45 e 7 horas e 15 minutos.", "135 e 12 horas.", "135 e 6 horas.", "45 e 6 horas."], "correct": 0, "why": "Os trechos ST e QR são iguais e paralelos, então SQRT é um paralelogramo e TR = SQ. No triângulo PSQ usamos a lei dos cossenos.", "steps": "Ângulo entre as direções 340 e 110: 130°\nPS = PQ = d (4 horas de navegação)\nSQ² = d² + d² − 2d² · cos 130°\ncos 130° = −cos 50° = −0,64\nSQ² = 3,28 d², então SQ ≈ 1,81 d\nTempo: 1,81 · 4 ≈ 7,25 h = 7 h 15 min\nDireção: ângulos da base = 25°; direção SQ = 160 − 25 = 135", "tip": "TR aponta para sudeste (entre 90 e 180) e supera 4 horas bastante: só 135 com 7 h 15 min é compatível.", "fig": "/_blob/dea5d607e29a30ad80450e3cc8d10515", "figalt": "Bússola e rotas: planejada P, Q, R; executada P, S, T; trecho tracejado de T a R.", "imgs": [], "credit": ""}, {"num": 157, "level": "Difícil", "topic": "Estatística", "statement": "Em um estudo clínico, 55 mulheres foram distribuídas, aleatoriamente, em 5 grupos de 11 pessoas. Para testar uma nova medicação, será escolhido um grupo no qual a maioria das mulheres tenham idades entre 20 e 30 anos. Os demais grupos tomarão placebo ou medicações já existentes no mercado. O quadro, parcialmente preenchido, informa alguns dados relativos às idades das mulheres desses grupos.\nMesmo com o quadro incompleto, foi possível selecionar um desses grupos porque, apenas com os dados apresentados no quadro, foi identificado um grupo que, certamente, atendia ao critério de escolha.\n\nO grupo escolhido foi o", "alts": ["1.", "2.", "3.", "4.", "5."], "correct": 3, "why": "O desvio padrão mede o afastamento em torno da média: σ² é a média dos quadrados dos desvios. Logo, a soma dos quadrados dos desvios é n · σ².", "steps": "Grupo 4: média 25 e desvio padrão 1\nSoma dos quadrados dos desvios: 11 · 1² = 11\nUma idade fora do intervalo de 20 a 30 teria desvio maior que 5, com quadrado maior que 25 > 11\nLogo, todas as idades estão entre 20 e 30\nNos outros grupos, os dados não garantem isso", "tip": "Média no centro do intervalo + desvio padrão pequeno = dados concentrados.", "fig": "/_blob/63a69859ee2084c317ddc146bf1225b5", "figalt": "Quadro: grupo 1 média 25, desvio 10; grupo 2 mediana 25, desvio 9; grupo 3 moda 25; grupo 4 média 25, desvio 1; grupo 5 menor idade 20, maior 35.", "imgs": [], "credit": ""}, {"num": 158, "level": "Fácil", "topic": "Ritmo médio", "statement": "Pace é um termo usado por um corredor para denominar o seu ritmo médio em uma corrida. Representa o tempo médio, em segundo, que esse corredor leva para percorrer 1 km.\nO esquema apresenta o tempo, em segundo, que um corredor levou para cruzar as marcas que definem os quatro primeiros trechos de 1 km, em uma corrida de 5 km, e o tempo gasto para percorrer cada trecho de 1 km.\nO melhor pace que esse corredor alcançou em corridas de 5 km foi 281 s/km.\n\nPara que consiga repetir nessa corrida seu melhor pace em corridas de 5 km, seu tempo, no 5º trecho, deve ser quantos segundos menor do que o que ele gastou para percorrer o 4º trecho?", "alts": ["1", "2", "8", "9", "15"], "correct": 4, "why": "Ritmo médio é tempo total dividido pela distância. Então tempo total = pace · distância.", "steps": "Tempo total desejado: 281 · 5 = 1 405 s\n5º trecho: 1 405 − 1 132 = 273 s\nDiferença para o 4º: 288 − 273 = 15 s", "tip": "A pergunta pede a diferença (15), e não o tempo do 5º trecho.", "fig": "/_blob/53eef416f1207050d218e54d15a59e27", "figalt": "Tempos acumulados 0, 272, 556, 844 e 1132 segundos; trechos de 272, 284, 288 e 288 segundos.", "imgs": [], "credit": ""}, {"num": 159, "level": "Difícil", "topic": "Função tangente", "statement": "Um recipiente tem um formato que faz com que, ao ser enchido de água com uma vazão constante, a distância D da lâmina de água ao tampo da mesa, em centímetro, aumente em relação ao tempo T, em minuto, de acordo com uma função do tipo\nD = k + tg[p(T + m)],\nsendo os parâmetros k, p e m números reais, para T variando entre 0 e 4 minutos, conforme ilustrado na figura, na qual estão apresentadas assíntotas verticais da função tangente utilizada na definição de D.\n\nA expressão algébrica que representa a relação entre D e T é", "alts": ["D = 2,5 + tg[30 · (T − (5 − 2π)/2)]", "D = 4 + tg[30 · (T + 5/2)]", "D = 4 + tg[2,5 · (T + (5 + 2π)/2)]", "D = 30 + tg[(1/2) · (T − 5)]", "D = 30 + tg[(1/2) · (T − 5/2)]"], "correct": 4, "why": "A tangente tem período π; em tg(pT) o período é π/p, que é a distância entre duas assíntotas consecutivas. O centro fica no ponto médio entre elas.", "steps": "Distância entre assíntotas: (5 + 2π)/2 − (5 − 2π)/2 = 2π\nπ/p = 2π, então p = 1/2\nCentro: T = 2,5, então m = −5/2\nEm T = 2,5, D = 30, então k = 30", "tip": "D(2,5) = 30 com tg 0 = 0: só a alternativa E zera o argumento em 2,5 e tem k = 30.", "fig": "/_blob/e2aded660726b25e704eab0b65b97ab8", "figalt": "Taça e gráfico tangente com ponto (2,5; 30) e assíntotas em (5 − 2π)/2 e (5 + 2π)/2.", "imgs": [], "credit": ""}, {"num": 160, "level": "Médio", "topic": "Localização no plano", "statement": "Os quadrados em cinza na figura representam os quarteirões de uma parte do bairro onde moram João e seu amigo. O quadrado pequeno (A), pintado em preto e localizado no canto superior esquerdo de um quadrado maior, indica a casa do amigo de João. João também mora em uma casa de esquina, mas na extremidade nordeste de um quarteirão. Para chegar à casa de seu amigo, ao sair de casa, João deve caminhar pelo quarteirão onde mora na direção oeste, dobrar à direita, caminhar por três quarteirões na direção norte e dobrar à esquerda. A casa de seu amigo fica no segundo quarteirão a oeste.\n\nO quarteirão onde se encontra a casa de João é representado pelo quadrado com a letra", "alts": ["P.", "Q.", "R.", "S.", "T."], "correct": 0, "why": "Um trajeto pode ser desfeito: partindo do destino, percorremos os movimentos na ordem inversa e no sentido oposto.", "steps": "Da casa do amigo, volte 2 quarteirões para leste\nDesça 3 quarteirões para o sul\nCaminhe 1 quarteirão para leste, até a extremidade nordeste da casa de João\nQuarteirão: P", "tip": "Faça o caminho de trás para a frente.", "fig": "/_blob/f080d36df99fd2ba32c408597db9e2bd", "figalt": "Mapa de quarteirões em 6 colunas e 7 linhas com A, P, Q, R, S e T e a rosa dos ventos.", "imgs": [], "credit": ""}, {"num": 161, "level": "Médio", "topic": "Inequação", "statement": "Uma empresa produziu, em um determinado mês, 110 toneladas de plástico a partir de derivados de petróleo e 80 toneladas a partir de plásticos reciclados. O custo para reciclar uma tonelada de plástico é de R$ 500,00, que equivale a 5% do custo para produzir a mesma quantidade de plástico a partir de derivados de petróleo. Para o mês seguinte, a meta dessa empresa é produzir a mesma quantidade de plástico que foi produzida nesse mês, mas com redução de, pelo menos, 50% no custo de produção.\n\nPara que no mês seguinte a empresa atinja a meta, a quantidade mínima de toneladas de plástico que devem ser produzidas a partir de reciclagem deverá ser", "alts": ["135.", "140.", "155.", "160.", "175."], "correct": 1, "why": "A meta “pelo menos” se traduz em uma inequação: custo novo ≤ metade do custo atual.", "steps": "Petróleo: 500 / 0,05 = R$ 10 000 por tonelada\nCusto atual: 110 · 10 000 + 80 · 500 = 1 140 000\nMeta: no máximo 570 000\nTotal: 190 t; r recicladas\n500r + 10 000(190 − r) ≤ 570 000\n9 500r ≥ 1 330 000, então r ≥ 140", "tip": "Cada tonelada trocada economiza R$ 9 500. Economia necessária: 570 000, ou seja, 60 t a mais: 80 + 60 = 140.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 162, "level": "Médio", "topic": "Análise combinatória", "statement": "Dez casais fundaram um grupo de dança e decidiram constituir uma diretoria com três cargos: presidente, secretário e tesoureiro. Para maior representatividade, decidiu-se que no máximo uma pessoa por casal poderá ocupar um cargo nessa diretoria.\n\nQuantas diretorias diferentes podem ser constituídas por esses 10 casais?", "alts": ["10 × 9 × 8", "20 × 18 × 16", "20 × 19 × 18", "10 × 9 × 8 × 2", "20 × 18 × 16 × 2"], "correct": 1, "why": "Pelo princípio multiplicativo, contamos as opções de cada cargo. Escolhida uma pessoa, o casal inteiro sai das próximas escolhas.", "steps": "Presidente: 20 opções\nSecretário: 18 opções\nTesoureiro: 16 opções\nTotal: 20 × 18 × 16", "tip": "A cada escolha saem 2 pessoas: 20, 18, 16.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 163, "level": "Fácil", "topic": "Escala", "statement": "Um artista, que costuma fazer desenhos com areia na praia, pediu a um banhista que fizesse um pequeno desenho, que serviria de esboço para uma grande obra de arte a ser feita na areia. Esse desenho está representado na figura.\nApós a conclusão, a obra de arte obtida manteve as mesmas proporções do desenho feito pelo banhista, sendo que as medidas indicadas na figura foram ampliadas para 30 m.\n\nEm qual escala esse desenho representa a obra de arte?", "alts": ["1 : 1,5", "1 : 2,25", "1 : 10", "1 : 100", "1 : 150"], "correct": 4, "why": "Escala é a razão entre a medida do desenho e a medida real, na mesma unidade.", "steps": "30 m = 3 000 cm\nE = 20 / 3 000 = 1 / 150", "tip": "Converta antes de dividir.", "fig": "/_blob/3ff46d07ae080ab5f891560a6d7b6fe9", "figalt": "Desenho de um sol com largura e altura de 20 cm.", "imgs": [], "credit": ""}, {"num": 164, "level": "Fácil", "topic": "Razão", "statement": "O cortisol é um hormônio produzido pelas glândulas adrenais e pode ser considerado um importante marcador do estresse fisiológico. Em um estudo desenvolvido com enfermeiros, foi verificado que a concentração de cortisol salivar em um dia de trabalho, denotada por T, era, em média, 1,59 vezes a concentração de cortisol salivar em um dia de folga, denotada por F.\n\nNesse estudo, a relação obtida entre T e F foi", "alts": ["T = 1,59 + F", "F = 1,59 + T", "T / F = 1,59", "F / T = 1,59", "F · T = 1,59"], "correct": 2, "why": "“T é 1,59 vezes F” significa T = 1,59 · F, uma relação multiplicativa.", "steps": "T = 1,59 · F\nDividindo por F: T / F = 1,59", "tip": "“Vezes” indica multiplicação; T é a maior concentração.", "fig": "", "figalt": "", "imgs": [], "credit": "ROCHA, M. C. P. et al. Estresse em enfermeiros: o uso do cortisol salivar no dia de trabalho e de folga. Rev. Esc. Enferm. USP, n. 5, 2013 (adaptado)."}, {"num": 165, "level": "Médio", "topic": "Função e lucro", "statement": "Um estacionamento possui 120 vagas para veículos, e todas essas vagas estão ocupadas. Cada cliente paga uma mensalidade para utilizar uma vaga, que é calculada com base nas despesas mensais do estacionamento e no lucro pretendido. As despesas mensais do estacionamento são: R$ 14 240,00 com manutenção mais R$ 36,00 de seguro por veículo. O lucro do estacionamento é determinado pela diferença do valor arrecadado com as mensalidades pelas despesas efetuadas. A partir do mês seguinte, o valor do seguro por veículo aumentará em 20%, e as despesas com manutenção permanecerão sem alterações. Com isso, o dono do estacionamento reajustará as mensalidades para obter um lucro mensal de R$ 10 000,00. Apesar desse reajuste, todas as vagas continuarão ocupadas.\n\nO valor, em real, da mensalidade reajustada será", "alts": ["185,60.", "226,09.", "245,20.", "268,93.", "285,60."], "correct": 2, "why": "Lucro = receita − despesa, logo receita = despesa + lucro.", "steps": "Novo seguro: 36 · 1,20 = 43,20\nDespesa: 14 240 + 120 · 43,20 = 19 424\nReceita: 19 424 + 10 000 = 29 424\nMensalidade: 29 424 / 120 = 245,20", "tip": "Some despesa e lucro e divida pelas 120 vagas.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 166, "level": "Fácil", "topic": "Unidades de volume", "statement": "O dono de uma sorveteria armazena sorvete em potes de 20 000 cm³. Ele serve o sorvete em taças, em porções de 250 mL.\n\nA quantidade de taças que ele consegue servir a partir de um pote cheio de sorvete é", "alts": ["5.", "8.", "50.", "80.", "800."], "correct": 3, "why": "1 mL é o volume de um cubo de 1 cm de aresta, ou seja, 1 mL = 1 cm³.", "steps": "20 000 cm³ = 20 000 mL\n20 000 / 250 = 80 taças", "tip": "São 4 taças por litro: 20 L · 4 = 80.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 167, "level": "Fácil", "topic": "Unidades e gráficos", "statement": "A produtividade de soja em uma área cultivada é a média da quantidade de sacas de 50 quilogramas que são produzidas por hectare. O quadro apresenta a área cultivada e a produtividade de soja em certa propriedade, ao longo de cinco safras, com períodos de um ano, de 2011 a 2016.\n\nO gráfico de linhas que representa a produção de soja dessa propriedade, em tonelada, nessas cinco safras é", "alts": ["Gráfico A", "Gráfico B", "Gráfico C", "Gráfico D", "Gráfico E"], "correct": 0, "why": "Produtividade é produção por área. Logo, produção = área · produtividade. Cada saca tem 0,05 tonelada.", "steps": "11-12: 200 · 40 · 0,05 = 400 t\n12-13: 220 · 30 · 0,05 = 330 t\n13-14 e 14-15: 250 · 45 · 0,05 = 562,5 t\n15-16: 200 · 50 · 0,05 = 500 t", "tip": "Calcule só a primeira safra: 400 t aparece apenas no gráfico A.", "fig": "/_blob/8f629c302012df4fb57e6ec6b5f33944", "figalt": "Safras 11-12 a 15-16: área 200, 220, 250, 250, 200 hectares; produtividade 40, 30, 45, 45, 50 sacas por hectare.", "imgs": ["/_blob/0012f0feafa01e042c1b18ebcde69845", "/_blob/f269dd4a8b9b1b9bedb8919f1cd01708", "/_blob/d21b7c4155d4ffccd8511be1e000f43d", "/_blob/bdd60e44f6416df029608cff614e4611", "/_blob/3d0013cc6889ed4c296e871a61e0fbb3"], "credit": ""}, {"num": 168, "level": "Médio", "topic": "Volume de sólidos", "statement": "A figura ilustra o projeto visual para confecção de uma medalha comemorativa, com a forma de um cilindro circular reto, de diâmetro 6 cm e espessura 3 mm.\nA figura ABCD tem a forma de um quadrado e é a base de um prisma que atravessa toda a medalha. A região da medalha externa a esse prisma será cunhada em ouro. Pretende-se cunhar 100 dessas medalhas.\nConsidere 3,1 como valor aproximado para π.\n\nQual é o volume de ouro, em centímetro cúbico, necessário para a confecção dessas medalhas?", "alts": ["288", "297", "567", "990", "1 134"], "correct": 1, "why": "O ouro é o cilindro menos o prisma; como têm a mesma altura, V = (área do círculo − área do quadrado) · h. A área do quadrado, pela diagonal, é d²/2.", "steps": "Círculo: 3,1 · 3² = 27,9 cm²\nQuadrado: 6² / 2 = 18 cm²\nDiferença: 9,9 cm²\nEspessura: 3 mm = 0,3 cm\nUma medalha: 9,9 · 0,3 = 2,97 cm³\n100 medalhas: 297 cm³", "tip": "Subtraia as áreas antes de multiplicar pela altura.", "fig": "/_blob/d3e0071848c5e7321237b8083239f314", "figalt": "Medalha circular de 6 cm de diâmetro e 3 mm de espessura com quadrado ABCD inscrito.", "imgs": [], "credit": ""}, {"num": 169, "level": "Difícil", "topic": "Probabilidade", "statement": "Três dados cúbicos, com faces numeradas de 1 a 6, foram utilizados em um jogo. Artur escolheu dois dados, e João ficou com o terceiro. O jogo consiste em ambos lançarem seus dados, observarem os números nas faces voltadas para cima e compararem o maior número obtido por Artur com o número obtido por João. Vence o jogador que obtiver o maior número. Em caso de empate, a vitória é de João.\n\nO jogador que tem a maior probabilidade de vitória é", "alts": ["Artur, com probabilidade de 2/3", "João, com probabilidade de 4/9", "Artur, com probabilidade de 91/216", "João, com probabilidade de 91/216", "Artur, com probabilidade de 125/216"], "correct": 4, "why": "João vence quando os dois dados de Artur são menores ou iguais ao seu número j: probabilidade (j/6)². Cada valor de j tem chance 1/6.", "steps": "P(João) = (1/6) · (1 + 4 + 9 + 16 + 25 + 36)/36\nP(João) = 91/216\nP(Artur) = 1 − 91/216 = 125/216", "tip": "Calcule o caso mais simples (João vence) e use o complementar.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 170, "level": "Fácil", "topic": "Grandezas e unidades", "statement": "A luminância de um objeto é a grandeza que descreve a quantidade de luz produzida ou refletida por sua superfície. Ela está definida como a razão entre a intensidade luminosa, medida em candela (cd), e o quadrado da distância do objeto até o foco de luz, medida em metro (m).\n\nA unidade de medida da luminância de um objeto é", "alts": ["cd/m²", "m²/cd", "cd/m", "m/cd", "m/cd²"], "correct": 0, "why": "A unidade de uma grandeza derivada segue a mesma operação da sua definição.", "steps": "Luminância = intensidade / distância²\nUnidade: cd / m²", "tip": "Traduza a frase na ordem: razão entre candela e metro ao quadrado.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 171, "level": "Fácil", "topic": "Progressão aritmética", "statement": "Quatro amigos, cada um com 100 moedas, criaram um jogo, no qual cada um assume uma das quatro posições, 1, 2, 3 ou 4, indicadas na figura, e nela permanece até o final.\nO desenvolvimento do jogo se dá em rodadas e, em todas elas, cada jogador transfere e recebe uma quantidade de moedas, da seguinte maneira:\n• o jogador na posição 1 transfere 1 moeda para o jogador na posição 2;\n• o jogador na posição 2 transfere 2 moedas para o jogador na posição 3;\n• o jogador na posição 3 transfere 3 moedas para o jogador na posição 4;\n• o jogador na posição 4 transfere 4 moedas para o jogador na posição 1, completando a rodada.\n\nAo final da rodada n, qual é a expressão algébrica que representa o número de moedas do jogador na posição 1?", "alts": ["103 + 4n", "103 + 3n", "100 + 4n", "100 + 3n", "99 + 4n"], "correct": 3, "why": "Se o saldo de cada rodada é constante, a quantidade forma uma progressão aritmética: inicial + n · razão.", "steps": "Posição 1 recebe 4 e entrega 1: saldo +3\nApós n rodadas: 100 + 3n", "tip": "Teste n = 1: o resultado deve ser 103.", "fig": "/_blob/3cc4434b525a682fc6b726c5d9699017", "figalt": "Quatro posições em círculo, ligadas por setas de 1 para 2, 3, 4 e de volta a 1.", "imgs": [], "credit": ""}, {"num": 172, "level": "Médio", "topic": "Gráficos e consumo", "statement": "Uma pessoa tem um carro bicombustível, que funciona a gás natural veicular (GNV) e a gasolina. O rendimento do carro, medido em km/m³, no caso do gás, ou medido em km/L, no caso da gasolina, depende, entre outros fatores, da velocidade, em km/h, em que o carro trafega. Essa relação está em conformidade com estes gráficos.\nDurante um feriado, essa pessoa realizou uma viagem de 240 km. Para obter uma estimativa de gasto de combustível, assuma que em todo o trajeto se manteve uma velocidade constante de 60 km/h. Considere que, durante metade do caminho, foi utilizado apenas GNV e, na outra metade, apenas gasolina. O que foi pago pelo metro cúbico de GNV e pelo litro de gasolina correspondeu, respectivamente, a R$ 2,00 e a R$ 3,00.\n\nQual foi a diferença, em real, entre os gastos totais com gasolina e com GNV?", "alts": ["4", "8", "14", "21", "30"], "correct": 3, "why": "Rendimento é distância por volume. Logo, volume = distância / rendimento.", "steps": "A 60 km/h: GNV 10 km/m³; gasolina 8 km/L\nGNV: 120/10 = 12 m³, custo R$ 24\nGasolina: 120/8 = 15 L, custo R$ 45\nDiferença: 45 − 24 = R$ 21", "tip": "Custo por km: gasolina 3/8, GNV 2/10. Multiplique a diferença, 0,175, por 120: 21.", "fig": "/_blob/53f71fc1720aa50e2af1456cc6aedc49", "figalt": "Gráficos de rendimento por velocidade: a 60 km/h, GNV 10 km/m³ e gasolina 8 km/L.", "imgs": [], "credit": ""}, {"num": 173, "level": "Fácil", "topic": "Tabelas e custo", "statement": "Em um país, a primeira etapa para obtenção da carteira de motorista é a contratação de três produtos:\n• pacote com 20 aulas teóricas;\n• pacote com 10 aulas práticas;\n• aluguel do veículo para realização das aulas práticas.\nUma pessoa que pretende obter a carteira de motorista pesquisou o valor do aluguel do veículo e os valores de cada aula teórica e de cada aula prática em três autoescolas. O quadro apresenta esses valores.\nEla contratará os três produtos numa mesma autoescola de modo que o custo total nessa primeira etapa seja o menor possível.\n\nA autoescola que será contratada é a", "alts": ["I, com o custo total de R$ 1 400,00.", "II, com o custo total de R$ 280,00.", "II, com o custo total de R$ 1 300,00.", "III, com o custo total de R$ 460,00.", "III, com o custo total de R$ 1 200,00."], "correct": 4, "why": "O custo total soma cada preço unitário multiplicado pela quantidade, mais o aluguel.", "steps": "I: 20·10 + 10·80 + 400 = 1 400\nII: 20·30 + 10·50 + 200 = 1 300\nIII: 20·20 + 10·40 + 400 = 1 200", "tip": "Não some os preços unitários: multiplique pelas quantidades.", "fig": "/_blob/055735b224ca0a80079b833f01fccb2e", "figalt": "Quadro: autoescola I 10, 80, 400; II 30, 50, 200; III 20, 40, 400 (teórica, prática, aluguel).", "imgs": [], "credit": ""}, {"num": 174, "level": "Médio", "topic": "Paralelepípedo e capacidade", "statement": "Uma caixa de descarga, acoplada a um vaso sanitário, tem a forma de paralelepípedo reto retângulo cujas dimensões internas da base são 2,5 dm e 1,5 dm. Nessa caixa há uma boia que interrompe o abastecimento quando a altura da coluna de água atinge 2 dm, conforme a figura.\nA cada acionamento da descarga, todo o volume de água contida na caixa é despejado no vaso. Para reduzir o volume de água despejado a cada acionamento, uma pessoa colocará, no interior dessa caixa, garrafas de 300 mL, cheias de areia e tampadas, de modo a ficarem submersas quando o abastecimento for interrompido.\nPara garantir o funcionamento eficiente, o mínimo de água despejada a cada acionamento deve ser de 5 L.\n\nA quantidade máxima de garrafas que serão colocadas nessa caixa, garantindo um funcionamento eficiente, é igual a", "alts": ["10.", "8.", "4.", "3.", "2."], "correct": 1, "why": "Corpo submerso ocupa o próprio volume: a água é o volume até a boia menos o volume das garrafas. E 1 dm³ = 1 L.", "steps": "Volume: 2,5 · 1,5 · 2 = 7,5 L\n7,5 − 0,3n ≥ 5\nn ≤ 8,33\nMáximo: 8 garrafas", "tip": "Podem sair 2,5 L: 2,5 / 0,3 ≈ 8,3. Arredonde para baixo.", "fig": "/_blob/a8a68aeaa4e4d0b8ec459743f6a1dab4", "figalt": "Caixa de 2,5 dm por 1,5 dm de base, com água até 2 dm quando a boia interrompe.", "imgs": [], "credit": ""}, {"num": 175, "level": "Médio", "topic": "Cilindro e prisma", "statement": "Um confeiteiro passou a produzir tortas em formato de cilindro circular reto, com raio da base variando entre 12 cm e 16 cm e altura de 6 cm. Essas tortas deverão ser embaladas em caixas com formato de prisma reto de base quadrada, de modo que seja possível acomodar a torta em seu interior e ainda restar pelo menos 1 cm de distância entre a torta e as superfícies internas da caixa, lateral e superior. Ele dispõe, originalmente, de caixas no formato pretendido, cujas dimensões internas são 14 cm de comprimento do lado da base e 7 cm de altura, que não atendem às suas necessidades. Portanto, ele comprará novas caixas, com o mesmo formato das caixas originais, mas com comprimento do lado da base maior, que sejam adequadas para embalar todos os tipos de torta que produz.\n\nA aresta da base das novas caixas deve ser, no mínimo, quantos centímetros maior do que a das caixas originais?", "alts": ["4", "12", "16", "18", "20"], "correct": 4, "why": "Um círculo cabe num quadrado quando o lado é pelo menos o diâmetro; a folga de 1 cm entra dos dois lados.", "steps": "Maior diâmetro: 2 · 16 = 32 cm\nLado mínimo: 32 + 1 + 1 = 34 cm\nAumento: 34 − 14 = 20 cm", "tip": "Use o maior raio e some a folga duas vezes.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 176, "level": "Difícil", "topic": "Logaritmo e função quadrática", "statement": "Um empresário utiliza máquinas cuja pressão interna P, em atmosfera, depende do tempo contínuo de utilização t, em hora, e de um parâmetro positivo K, que define o modelo da máquina, segundo a expressão:\nP = 4 · log[−K · (t + 1) · (t − 19)]\nO fabricante dessas máquinas recomenda ao usuário que a pressão interna desse tipo de máquina não ultrapasse 10 atmosferas durante seu funcionamento.\nO empresário pretende comprar novas máquinas desse tipo que deverão funcionar, diariamente, por um período contínuo de 10 horas. Para isso, precisa definir o modelo de máquina a ser adquirida escolhendo o maior valor possível do parâmetro K, atendendo à recomendação do fabricante.\n\nO maior valor a ser escolhido para K é", "alts": ["10^(0,5)", "10⁸", "10^(2,5) / 84", "10^(2,5) / 99", "25 × 10⁻²"], "correct": 0, "why": "Logaritmo é expoente: log A ≤ 2,5 equivale a A ≤ 10^(2,5), pois a base 10 gera função crescente. Como o limite vale em todo o funcionamento, usamos o maior valor do logaritmando.", "steps": "4 · log A ≤ 10, então A ≤ 10^(2,5)\nA = K · [−(t + 1)(t − 19)]\nVértice: t = (−1 + 19)/2 = 9, dentro de 0 a 10\nMáximo: −(10)(−10) = 100\n100K ≤ 10^(2,5), então K ≤ 10^(0,5)", "tip": "Não substitua direto t = 10: o máximo ocorre em t = 9.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 177, "level": "Médio", "topic": "Área do semicírculo", "statement": "Em uma cidade, será construído um túnel que atravessa uma montanha para facilitar o trânsito de automóveis e bicicletas. Dois projetos foram elaborados e os esquemas com as vistas frontais desses projetos são apresentados na figura.\nO Projeto 1 conta com dois túneis, um exclusivo para bicicletas e o outro, para automóveis. O Projeto 2 conta com um único túnel, com espaços reservados para o trânsito exclusivo de bicicletas e automóveis. Nos dois projetos, os túneis têm o formato de semicilindro reto de mesma extensão, com vias de ida e volta para os dois tipos de veículos, separados por muretas.\nO projeto a ser aprovado será aquele que apresentar a menor área da seção transversal, pois implicará menor volume de material retirado da montanha.\nConsidere 3 como aproximação para π e desconsidere as espessuras das muretas.\n\nO projeto a ser aprovado é", "alts": ["o 1, pois apresenta área de seção transversal medindo 67,5 m².", "o 2, pois apresenta área de seção transversal medindo 121,5 m².", "o 1, pois apresenta área de seção transversal medindo 135 m².", "o 2, pois apresenta área de seção transversal medindo 243 m².", "qualquer um dos dois, pois apresentam áreas de suas seções transversais com medidas iguais."], "correct": 0, "why": "A seção é um semicírculo: A = πr²/2. A área cresce com o quadrado do raio, por isso juntar larguras em um só túnel aumenta a área.", "steps": "Projeto 1: raios 6 e 3\nA = 3 · 36/2 + 3 · 9/2 = 54 + 13,5 = 67,5 m²\nProjeto 2: raio 9\nA = 3 · 81/2 = 121,5 m²\nMenor área: Projeto 1", "tip": "6² + 3² = 45 é menor que (6 + 3)² = 81.", "fig": "/_blob/10ecacf8d0b5a18913ead79a12c19838", "figalt": "Projeto 1: semicírculos de diâmetros 12 m e 6 m. Projeto 2: um semicírculo de 18 m de diâmetro.", "imgs": [], "credit": ""}, {"num": 179, "level": "Difícil", "topic": "Análise combinatória", "statement": "Um pai comprou oito presentes diferentes (dentre os quais, uma bicicleta e um celular) para dar a seus três filhos. Ele pretende distribuir os presentes de modo que o filho mais velho e o mais novo recebam três presentes cada um, e o do meio receba os dois presentes restantes. O mais velho ganhará, entre seus presentes, ou uma bicicleta ou um celular, mas não ambos.\n\nDe quantas maneiras distintas a distribuição dos presentes pode ser feita?", "alts": ["36", "53", "300", "360", "560"], "correct": 2, "why": "A ordem dos presentes de cada filho não importa, então usamos combinações; as escolhas sucessivas se multiplicam. Comece pela restrição.", "steps": "Mais velho: bicicleta ou celular: 2 opções\nOutros 2 presentes, entre os 6 restantes: C(6,2) = 15\nMais novo: 3 entre os 5 que sobram: C(5,3) = 10\nDo meio: fica com os 2 restantes: 1\nTotal: 2 · 15 · 10 · 1 = 300", "tip": "Resolva primeiro quem tem restrição. O último não gera escolha.", "fig": "", "figalt": "", "imgs": [], "credit": ""}, {"num": 180, "level": "Fácil", "topic": "Velocidade média", "statement": "A final de um campeonato de futebol foi disputada em 2 tempos regulamentares, de 45 minutos cada, sem acréscimos, com uma prorrogação de 30 minutos, também sem acréscimos. Um jogador entrou no início do segundo tempo, com um equipamento para medir a distância percorrida durante sua participação no jogo. Ao final do segundo tempo regulamentar, esse jogador havia percorrido 4,5 km. Ele manteve na prorrogação a mesma velocidade média que havia mantido no segundo tempo regulamentar.\n\nA distância percorrida por esse jogador durante sua participação na partida, em quilômetro, foi", "alts": ["4,5.", "6,0.", "7,5.", "9,0.", "12,0."], "correct": 2, "why": "Com a mesma velocidade média, distância e tempo são diretamente proporcionais.", "steps": "4,5 km em 45 min: 0,1 km por minuto\nProrrogação: 0,1 · 30 = 3 km\nTotal: 4,5 + 3 = 7,5 km", "tip": "Ele jogou 75 minutos, a 0,1 km por minuto: 7,5 km.", "fig": "", "figalt": "", "imgs": [], "credit": ""}];
+const i = this.state.i;
+const ids = this.state.ids;
+const q = ids ? QS[ids[i]] : QS[0];
+const total = ids ? ids.length : 0;
+const BLOCKS = [{ id: 'todos', label: 'Todas (136 a 180)', min: 136, max: 180 }, { id: 'b1', label: 'Bloco 1 (136 a 145)', min: 136, max: 145 }, { id: 'b2', label: 'Bloco 2 (146 a 155)', min: 146, max: 155 }, { id: 'b3', label: 'Bloco 3 (156 a 165)', min: 156, max: 165 }, { id: 'b4', label: 'Bloco 4 (166 a 175)', min: 166, max: 175 }, { id: 'b5', label: 'Bloco 5 (176 a 180)', min: 176, max: 180 }];
+const pool = (blockId, level) => {
+const b = BLOCKS.find((x) => x.id === blockId);
+return QS.map((x, k) => k).filter((k) => QS[k].num >= b.min && QS[k].num <= b.max && (level === 'Todos' || QS[k].level === level));
+};
+const avail = pool(this.state.block, this.state.level);
+const amount = Math.min(this.state.qty, avail.length);
+const opt = (label, on, patch) => ({ label, on, pick: () => this.setState(patch), bg: on ? '#0B1F3A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0B1F3A' });
+const fresh = { i: 0, sel: null, open: false, score: 0, end: false };
+const start = () => {
+const mix = avail.slice();
+for (let a = mix.length - 1; a > 0; a--) { const r = Math.floor(Math.random() * (a + 1)); const t = mix[a]; mix[a] = mix[r]; mix[r] = t; }
+if (amount > 0) this.setState({ ...fresh, ids: mix.slice(0, amount).sort((x, y) => x - y) });
+};
+const sel = this.state.sel;
+const done = sel !== null;
+const hit = sel === q.correct;
+const simData = {
+isSim: cur.id === 'sim',
+setup: ids === null,
+running: ids !== null && !this.state.end,
+blocks: BLOCKS.map((b) => opt(b.label, this.state.block === b.id, { block: b.id })),
+levels: ['Todos', 'Fácil', 'Médio', 'Difícil'].map((l) => opt(l + ' (' + pool(this.state.block, l).length + ')', this.state.level === l, { level: l })),
+qtys: [5, 10, 15, 999].map((n) => opt(n === 999 ? 'Todas' : String(n), this.state.qty === n, { qty: n })),
+summary: avail.length === 0 ? 'Não há questões nesse filtro.' : 'Seu simulado terá ' + amount + (amount === 1 ? ' questão' : ' questões') + (this.state.qty !== 999 && this.state.qty > avail.length ? ' (é o total disponível nesse filtro).' : '.'),
+start,
+back: () => this.setState({ ...fresh, ids: null }),
+finished: this.state.end,
+number: i + 1,
+code: q.num, credit: q.credit, hasCredit: q.credit !== '', fig: q.fig, figalt: q.figalt, hasFig: q.fig !== '',
+total: total,
+score: this.state.score,
+level: q.level, topic: q.topic, statement: q.statement,
+why: q.why, steps: q.steps, tip: q.tip,
+done: done,
+result: hit ? 'Acertou!' : 'Ainda não. Veja o porquê:',
+offer: done && hit && !this.state.open,
+showDemo: done && (!hit || this.state.open),
+reveal: () => this.setState({ open: true }),
+next: () => this.setState(i + 1 < total ? { i: i + 1, sel: null, open: false } : { end: true }),
+nextLabel: i + 1 < total ? 'Próxima questão' : 'Ver resultado',
+restart: () => this.setState({ i: 0, sel: null, open: false, score: 0, end: false }),
+alts: q.alts.map((text, k) => {
+const right = done && k === q.correct;
+const wrong = done && k === sel && k !== q.correct;
+return { hasImg: q.imgs.length > 0, img: q.imgs[k] || '', imgAlt: 'Figura da alternativa ' + 'ABCDE'[k], label: 'ABCDE'[k] + ') ' + text + (right ? '  (correta)' : wrong ? '  (sua resposta)' : ''), pick: () => { if (this.state.sel === null) this.setState({ sel: k, score: this.state.score + (k === q.correct ? 1 : 0) }); }, border: right ? '#176B3A' : wrong ? '#A4262C' : '#C5CDDC', bg: right ? '#E3F4E9' : wrong ? '#FBE7E8' : '#FFFFFF' };
+})
+};
+const fuvest = 'https://www.fuvest.br/fuvest-2027-fuvest-antecipa-lista-convocados-2a-fase-e-dos-locais-de-prova/';
+const unicamp = 'https://www.unicamp.br/noticias/2026/03/30/unicamp-divulga-datas-do-vestibular-2027-inscricoes-serao-realizadas-de-3-a-31-de-agosto/';
+const unesp = 'https://www.vunesp.com.br/VNSP2514';
+const inep = 'https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enem/enem-2026-resultados-dos-pedidos-de-reaplicacao-estao-disponiveis';
+const ibge = 'https://agenciadenoticias.ibge.gov.br/agencia-noticias/2012-agencia-de-noticias/noticias/48748-inscricoes-para-pss-de-recenseador-do-ibge-sao-prorrogadas-ate-o-dia-30-de-novembro';
+const ev = (id, from, to, date, cat, title, info, math, source, url, link) => ({ id, from, to, date, cat, title, info, math, source, url, link: link || 'Abrir fonte oficial' });
+const EVENTS = [
+ev('uc2', '2026-11-29', '2026-11-30', '29 e 30/11', 'Vestibulares', 'Unicamp 2027: 2ª fase', 'Provas dissertativas, em dois dias.', 'O segundo dia traz questões de Matemática, com respostas escritas: mostre o raciocínio.', 'Datas: Portal Unicamp. Divisão das provas: portal de notícias.', unicamp),
+ev('ibgei', '2026-11-30', '2026-11-30', '30/11', 'Concursos', 'IBGE Recenseador: fim das inscrições', 'Processo seletivo temporário com 27.279 vagas, nível fundamental. Taxa de R$ 70,00, com pagamento até 09/12.', 'Prova objetiva em 31/01/2027. Confira no edital o programa de Matemática.', 'Fonte: Agência IBGE Notícias.', ibge),
+ev('fu2', '2026-12-06', '2026-12-07', '06 e 07/12', 'Vestibulares', 'Fuvest 2027 (USP): 2ª fase', '1º dia: Português e Redação. 2º dia: disciplinas específicas da carreira.', 'Matemática entra no 2º dia nas carreiras que a exigem. Treine questões discursivas.', 'Fonte: Fuvest.', fuvest),
+ev('un2', '2026-12-13', '2026-12-14', '13 e 14/12', 'Vestibulares', 'Unesp 2027: 2ª fase', 'Redação e 36 questões discursivas. Convocados a partir de 07/12.', 'Matemática aparece em questões discursivas: organize cada passo da solução.', 'Fontes: Vunesp e Unesp.', unesp),
+ev('enr', '2026-12-15', '2026-12-16', '15 e 16/12', 'ENEM', 'ENEM 2026: reaplicação', 'Somente para quem teve o pedido aprovado pelo Inep.', 'A prova de Matemática tem 45 questões. Revise porcentagem, razão, gráficos e geometria.', 'Fonte: Inep.', inep),
+ev('eear', '2027-01-07', '2027-01-07', '07/01', 'Militares', 'EEAR 2027.2: resultado final', 'Curso de Formação de Sargentos da Aeronáutica. Data prevista.', 'Matemática é uma das disciplinas da prova escrita da EEAR.', 'Fonte: portal de notícias. Confirme no site da EEAR.', 'https://ingresso.eear.fab.mil.br/', 'Abrir site da EEAR'),
+ev('enres', '2027-01-18', '2027-01-18', '18/01', 'ENEM', 'ENEM 2026: resultado', 'Notas na Página do Participante.', 'Confira o peso de Matemática no curso que você quer: ele muda conforme a instituição.', 'Fonte: Inep.', 'https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enem/resultados-do-enem-serao-divulgados-em-18-de-janeiro'),
+ev('ban', '2027-01-24', '2027-01-24', '24/01', 'Concursos', 'Banestes: prova objetiva', 'Banco do Estado do Espírito Santo, banca FCC. Inscrições encerradas.', 'Para Técnico Bancário: 10 questões de Matemática e Raciocínio Lógico e 5 de Matemática Financeira.', 'Fontes: portais de concursos. Confirme no edital da FCC.', 'https://www.concursosfcc.com.br/', 'Abrir site da FCC'),
+ev('ucr', '2027-01-25', '2027-01-25', '25/01', 'Vestibulares', 'Unicamp 2027: 1ª chamada', 'Lista de aprovados. Matrícula on-line em 26 e 27/01.', 'Momento de conferir sua classificação e os prazos.', 'Fonte: Portal Unicamp.', unicamp),
+ev('fur', '2027-01-26', '2027-01-26', '26/01', 'Vestibulares', 'Fuvest 2027: 1ª chamada', 'Primeira chamada para matrícula na USP.', 'Momento de conferir sua classificação e os prazos.', 'Fonte: Fuvest.', fuvest),
+ev('unr', '2027-01-27', '2027-01-27', '27/01', 'Vestibulares', 'Unesp 2027: resultado final', 'Data do Manual do Candidato. Há aviso anterior com 29/01: confirme.', 'Momento de conferir sua classificação e os prazos.', 'Fonte: portal do Vestibular Unesp.', 'https://vestibular.unesp.br/sharer.php?post=251'),
+ev('ibgep', '2027-01-31', '2027-01-31', '31/01', 'Concursos', 'IBGE Recenseador: prova', 'Prova objetiva das 13h às 17h.', 'Treine operações, porcentagem e leitura de tabelas, conferindo o programa do edital.', 'Fonte: Agência IBGE Notícias.', ibge)
+];
+const now = new Date();
+const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+const day = (d) => { const p = d.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); };
+const left = (d) => Math.round((day(d) - today) / 86400000);
+const when = (e) => left(e.to) < 0 ? 'Encerrado' : left(e.from) <= 0 ? 'É hoje' : left(e.from) === 1 ? 'É amanhã' : 'Faltam ' + left(e.from) + ' dias';
+const upcoming = EVENTS.filter((e) => left(e.to) >= 0);
+const first = upcoming[0];
+const cat = this.state.cat;
+const shown = EVENTS.filter((e) => (cat === 'Todos' || e.cat === cat) && (this.state.past ? left(e.to) < 0 : left(e.to) >= 0));
+const MILS = {
+EEAR: [['Edital', '13/02/2026'], ['Inscrições', '13/02 a 06/03/2026'], ['Prova escrita', '31/05/2026']],
+ESA: [['Edital', '27/03/2026'], ['Inscrições', 'até 18/05/2026'], ['Prova objetiva', '26/07/2026']],
+EsPCEx: [['Edital', '23/04/2026'], ['Inscrições', 'até 16/06/2026'], ['Provas', '12 e 13/09/2026']],
+ITA: [['Inscrições', '02/06 a 12/07/2026'], ['1ª fase', '27/09/2026'], ['2ª fase', '20 a 23/10/2026']],
+IME: [['1ª fase', '20/09/2026'], ['2ª fase', '26 a 29/10/2026'], ['Matemática discursiva', '26/10/2026']]
+};
+const TIPS = [
+['JUROS COMPOSTOS', 'M = C · (1 + i)ᵗ', 'Cada período multiplica o saldo por (1 + i).\nApós 1 período: C(1 + i)\nApós 2: C(1 + i)(1 + i)\nApós t períodos: C(1 + i)ᵗ\nExemplo: R$ 1.000 a 10% ao mês, 2 meses: 1000 · 1,1² = R$ 1.210.'],
+['AUMENTOS SUCESSIVOS', '+20% e +30% = +56%', 'Aumentar é multiplicar.\n1,20 · 1,30 = 1,56\nO segundo aumento incide sobre o valor já aumentado.\nEm geral: (1 + a)(1 + b) = 1 + a + b + ab'],
+['MÉDIA PONDERADA', 'M = Σ(nota · peso) ÷ Σ pesos', 'Peso é quantas vezes a nota conta.\nNotas 6 (peso 2) e 9 (peso 3):\n(6 + 6 + 9 + 9 + 9) ÷ 5 = 39 ÷ 5 = 7,8'],
+['PITÁGORAS', 'a² = b² + c²', 'Monte um quadrado de lado b + c com 4 triângulos retângulos iguais. Sobra um quadrado de lado a.\n(b + c)² = a² + 4 · (bc ÷ 2)\nb² + 2bc + c² = a² + 2bc\nLogo, a² = b² + c².']
+];
+const chip = (label, on, patch) => ({ label, on, pick: () => this.setState(patch), bg: on ? '#0B1F3A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0B1F3A' });
+const newsData = {
+isNews: cur.id === 'agenda',
+goAgenda: go('agenda'),
+hasNext: !!first,
+nextBig: first ? (left(first.from) <= 0 ? 'HOJE' : String(left(first.from))) : '',
+nextSmall: first ? (left(first.from) <= 0 ? 'fique atento' : left(first.from) === 1 ? 'dia' : 'dias') : '',
+nextTitle: first ? upcoming.filter((e) => e.from === first.from || left(e.from) <= 0).map((e) => e.title + ' (' + e.date + ')').join(' e ') : '',
+nextDate: 'Confira os detalhes nos cartões abaixo.',
+filters: ['Todos', 'ENEM', 'Vestibulares', 'Militares', 'Concursos'].map((c) => chip(c, cat === c, { cat: c, openEv: null })),
+events: shown.map((e) => {
+const open = this.state.openEv === e.id;
+const status = when(e);
+const hot = status === 'É hoje' || status === 'É amanhã';
+return { ...e, open, status, button: open ? 'Fechar detalhes' : 'Ver detalhes', toggle: () => this.setState({ openEv: open ? null : e.id }), badgeBg: hot ? '#A4262C' : '#EEF2F9', badgeFg: hot ? '#FFFFFF' : '#0B1F3A', artEnem: e.cat === 'ENEM', artVest: e.cat === 'Vestibulares', artMil: e.cat === 'Militares', artConc: e.cat === 'Concursos' };
+}),
+noEvents: shown.length === 0,
+showPast: this.state.past,
+pastLabel: this.state.past ? 'Voltar às próximas datas' : 'Ver datas encerradas',
+togglePast: () => this.setState({ past: !this.state.past, openEv: null }),
+showRef: cat === 'Todos' || cat === 'Militares',
+mils: Object.keys(MILS).map((m) => chip(m, this.state.mil === m, { mil: m })),
+milSteps: MILS[this.state.mil].map((x) => ({ what: x[0], when: x[1] })),
+tipsList: TIPS.map((t, k) => { const open = this.state.tipOpen === k; return { theme: t[0], formula: t[1], demo: t[2], open, action: open ? 'Toque para fechar' : 'Toque para ver o porquê', pick: () => this.setState({ tipOpen: open ? null : k }) }; }),
+noHome: upcoming.length === 0,
+homeEvents: upcoming.slice(0, 4).map((e) => ({ title: e.title, date: e.date, status: when(e) }))
+};
+return {
+...newsData,
+...simData,
+tabs: pages.map((p) => ({ label: p.label, pick: go(p.id), on: p.id === cur.id, bg: p.id === cur.id ? '#F2B705' : '#0B1F3A', fg: p.id === cur.id ? '#0B1F3A' : '#FFFFFF' })),
+isHome: cur.id === 'inicio',
+isJogo: cur.id === 'jogo',
+isCursos: cur.id === 'cursos',
+isOther: cur.id === 'apostilas',
+pageTitle: cur.label,
+pageText: cur.text,
+goSim: go('sim'),
+goCursos: go('cursos'),
+options: letters.map((label, i) => {
+const right = ch !== null && i === 1;
+const wrong = ch === i && i !== 1;
+return { label: label + (right ? '  (correta)' : wrong ? '  (sua resposta, incorreta)' : ''), pick: () => this.setState({ choice: i }), border: right ? '#176B3A' : wrong ? '#A4262C' : '#C5CDDC', bg: right ? '#E3F4E9' : wrong ? '#FBE7E8' : '#FFFFFF' };
+}),
+answered: ch !== null,
+verdict: ch === 1 ? 'Acertou! Veja o porquê:' : 'Quase! Veja o porquê:',
+cards: [
+{ title: 'Simulados', text: 'Responda e veja a demonstração quando errar.', action: 'Começar', pick: go('sim') },
+{ title: 'Notícias e Datas', text: 'Datas de prova, contagem regressiva e dicas.', action: 'Ver agenda', pick: go('agenda') },
+{ title: 'Jogo da Vida Adulta', text: 'Aprenda educação financeira tomando decisões.', action: 'Jogar', pick: go('jogo') },
+{ title: 'Apostilas', text: 'Matemática e Educação Financeira para estudar.', action: 'Ver materiais', pick: go('apostilas') }
+]
+};
+}
+}
+</script>
+</body>
+</html>

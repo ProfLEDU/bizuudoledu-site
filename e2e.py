@@ -1,0 +1,58 @@
+from playwright.sync_api import sync_playwright
+import http.server, threading, functools
+H=functools.partial(http.server.SimpleHTTPRequestHandler,directory='site'); H.log_message=lambda *a:None
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',8765),H); threading.Thread(target=srv.serve_forever,daemon=True).start()
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome')
+    for name,vp in [('pc',{'width':1280,'height':900}),('cel',{'width':360,'height':780})]:
+        pg=b.new_page(viewport=vp); errs=[]
+        pg.on('pageerror',lambda e:errs.append(str(e)))
+        pg.on('response',lambda r: r.status>=400 and errs.append(f'{r.status} {r.url}'))
+        pg.goto('http://127.0.0.1:8765/')
+        def over(tag):
+            o=pg.evaluate('document.documentElement.scrollWidth-window.innerWidth')
+            if o>0: errs.append(f'{tag} estoura {o}px')
+            if '{{' in pg.inner_text('body'): errs.append(tag+' placeholder')
+            pg.screenshot(path=f'work/{name}-{tag}.png',full_page=True)
+        over('home'); pg.get_by_role('button',name='B) R$ 198,00').click(); assert 'Acertou' in pg.inner_text('#app')
+        for t in ['Notícias e Datas','Questões e Simulados','Jogo da Vida Adulta','Cursos','Apostilas']:
+            pg.locator('nav button',has_text=t).click(); over(t.split()[0])
+        pg.locator('nav button',has_text='Cursos').click(); assert pg.get_by_role('link',name='Ver curso na Hotmart').get_attribute('href')=='https://go.hotmart.com/E73876933P'; assert pg.get_by_role('link',name='Ver curso do ENEM na Hotmart').get_attribute('href')=='https://go.hotmart.com/M58944317H?dp=1'
+        pg.locator('nav button',has_text='Jogo da Vida').click(); pg.get_by_role('link',name='Jogar agora').click(); pg.wait_for_url('**/jogo/'); over('jogo-inicio')
+        pg.get_by_role('button',name='Jogar sozinho').click()
+        for _ in range(5): pg.locator('#tn').click()
+        pg.locator('#tn').click(); over('jogo-mapa')
+        feitas=0
+        for ph in range(5):
+            for lv in range(3):
+                pg.locator(f'.mis[data-ph="{ph}"][data-lv="{lv}"]').click()
+                if pg.locator('#go5').count()==0 and pg.locator('[data-i]').count(): pg.locator('[data-i="2"]').click(); over('jogo-prof'); pg.locator('#go5').click(); pg.locator(f'.mis[data-ph="{ph}"][data-lv="{lv}"]').click()
+                for k in range(2):
+                    r=pg.evaluate('String(S.items[S.qi].ans).replace(".",",")'); pg.locator('#a').fill(r); pg.locator('#f button').click()
+                    assert 'Correto' in pg.inner_text('#app'); over('jogo-q') ; feitas+=1; pg.locator('#next').click()
+                if lv<2: pg.locator('#map').click()
+            pg.locator('#ok').click(); pg.locator('#draw').click(); pg.locator('#nx').click()
+        pg.locator('#fin').click(); over('jogo-fim'); assert '60' in pg.inner_text('#app')
+        pg.locator('#eback').click(); pg.go_back(); pg.wait_for_selector('.portal'); pg.locator('.portal').click(); pg.wait_for_url('**/#jogo'); print(name,'jogo',feitas,'desafios ok')
+        pg.locator('nav button',has_text='Notícias').click()
+        pg.get_by_role('button',name='Ver detalhes').first.click(); pg.get_by_role('button',name='Militares').click(); pg.get_by_role('button',name='EsPCEx').click()
+        pg.get_by_role('button',name='JUROS COMPOSTOS').click(); over('news-aberto')
+        assert '#agenda' in pg.url
+        pg.locator('nav button',has_text='Simulados').click(); pg.get_by_role('button',name='Todas',exact=True).click(); pg.get_by_role('button',name='Começar simulado').click()
+        n=0; imgs=set()
+        while True:
+            pg.wait_for_function('Array.from(document.images).every(i=>i.complete)')
+            bad=pg.evaluate('Array.from(document.images).filter(i=>!i.naturalWidth).map(i=>i.src)'); errs+=bad
+            imgs|=set(pg.evaluate('Array.from(document.images).map(i=>i.src)'))
+            if n in (0,8): over(f'q{n}')
+            pg.locator('main button',has_text='A) ').first.click(); n+=1
+            o=pg.evaluate('document.documentElement.scrollWidth-window.innerWidth')
+            if o>0: errs.append(f'q{n} estoura {o}')
+            nx=pg.locator('main button',has_text='Próxima questão')
+            if nx.count(): nx.click()
+            else: pg.get_by_role('button',name='Ver resultado').click(); break
+        txt=pg.inner_text('#app'); print(name,n,'questões',len(imgs),'imagens |',[l for l in txt.split('\n') if 'acertou' in l], 'erros:',errs[:8])
+        pg.go_back(); pg.reload(); pg.goto('http://127.0.0.1:8765/#agenda'); assert 'Notícias, datas' in pg.inner_text('#app')
+        pg.close()
+    b.close()
+srv.shutdown()
