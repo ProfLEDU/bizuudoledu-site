@@ -357,6 +357,39 @@ const GEN = [
        steps: [...inssSteps(S), ...irSteps(S, c), `Líquido = ${nf(S)} − ${nf(c.inss)} − ${nf(c.ir)} = <em>${nf(c.net)}</em>.`],
        tip: 'Líquido = bruto − INSS − IR. O FGTS não entra: ele é um depósito do empregador a seu favor.'}; }
   ]
+ ],
+
+ /* FASE 6 - Armadilhas financeiras */
+ [
+  [
+   () => { const a = pick([10, 15, 20, 25, 30]), d = pick([3, 4, 5, 6]), v = a * d * 52;
+     return {q: `Um colega aposta ${BRL(a)} por dia em um jogo de apostas online, ${d} dias por semana. Quanto ele gasta em um ano (52 semanas)?`, unit: 'R$', ans: v, tol: 0.5,
+       steps: [`Por semana: ${nf(a)} × ${d} = ${nf(a * d)}.`, `Por ano: ${nf(a * d)} × 52 = <em>${nf(v)}</em>.`], tip: `Gasto pequeno e repetido vira gasto grande. ${BRL(v)} equivalem a ${nz(r1(v / 1800))} bolsas de estágio de R$ 1.800.`}; },
+   () => { const n = pick([2, 3, 4]), p = pick([38, 42, 45, 52, 58]), v = n * p * 52;
+     return {q: `Você pede comida por aplicativo ${n} vezes por semana, e cada pedido sai por ${BRL(p)} (comida + taxa de entrega). Quanto isso soma em um ano (52 semanas)?`, unit: 'R$', ans: v, tol: 0.5,
+       steps: [`Por semana: ${nf(n)} × ${nf(p)} = ${nf(n * p)}.`, `Por ano: ${nf(n * p)} × 52 = <em>${nf(v)}</em>.`], tip: `Anotar mostra o que passa batido: ${BRL(v)} por ano em entregas. Cozinhar parte das refeições em casa já muda esse número.`}; }
+  ],
+  [
+   () => { const P = pick([500, 1000, 2000, 5000]), n = pick([6, 12]), f = Math.pow(1.1, n), v = r2(P * f);
+     return {q: `Um perfil no Instagram promete "lucro garantido" de 10% ao mês por Pix. Se isso fosse verdade, quanto ${BRL(P)} valeriam depois de ${n} meses, com juros compostos?`, data: `Dado: 1,10^${n} = ${fx(f)}. M = C · (1+i)^n`, unit: 'R$', ans: v, tol: 0.5,
+       steps: [`M = ${nf(P)} × 1,10^${n}.`, `M = ${nf(P)} × ${fx(f)} = <em>${nf(v)}</em>.`], tip: `Em ${n} meses o dinheiro ${n === 12 ? 'mais que triplicaria' : 'quase dobraria'}. Nenhum investimento sério garante isso: quem promete lucro alto e garantido está aplicando um golpe. Desconfie e pesquise a empresa no Banco Central e na CVM.`}; },
+   () => { const [a, p, V] = retry(() => { const a = pick([5, 10, 20]), p = pick([2, 4, 5, 8]), V = pick([50, 100, 150, 200]); return p * V / 100 < a * 0.9 ? [a, p, V] : null; }),
+       ev = p * V / 100, per = r2(a - ev), v = r2(per * 100);
+     return {q: `Em um jogo de apostas, cada rodada custa ${BRL(a)} e dá ${p}% de chance de ganhar um prêmio de ${BRL(V)}. Em média, quanto o jogador perde em 100 rodadas?`, data: 'Retorno esperado por rodada = probabilidade × prêmio', unit: 'R$', ans: v, tol: 0.5,
+       steps: [`Retorno esperado: ${p}% de ${nf(V)} = ${nz(p / 100)} × ${nf(V)} = ${nf(ev)} por rodada.`, `Perda por rodada: ${nf(a)} − ${nf(ev)} = ${nf(per)}.`, `Em 100 rodadas: ${nf(per)} × 100 = <em>${nf(v)}</em>.`],
+       tip: 'A casa sempre cobra uma margem: quem aposta perde, em média, e a conta só piora com o tempo. A matemática não tem sorte.'}; }
+  ],
+  [
+   () => { const q = pick([2, 3, 4]), n = pick([6, 7, 8]), t = (Math.pow(q, n + 1) - 1) / (q - 1);
+     let k = 0; while (Math.pow(q, k) <= 2e8) k++;
+     return {q: `Em uma pirâmide financeira, você (nível 0) precisa recrutar ${q} pessoas. Cada uma delas precisa recrutar outras ${q}, e assim por diante. Quantas pessoas existem no total, do nível 0 até o nível ${n}?`, data: `Soma de uma PG: S = (q^(n+1) − 1) ÷ (q − 1), com q = ${q}`, unit: 'pessoas', ans: t, tol: 0.5,
+       steps: [`Há ${nf(Math.pow(q, n + 1))} = ${q}^${n + 1}.`, `S = (${nf(Math.pow(q, n + 1))} − 1) ÷ (${q} − 1) = ${nf(Math.pow(q, n + 1) - 1)} ÷ ${q - 1} = <em>${nf(t)}</em>.`],
+       tip: `Cada nível exige ${q} vezes mais gente que o anterior. No nível ${k} já seriam mais de 200 milhões de pessoas, quase todo o Brasil. A pirâmide sempre quebra, e quem entra por último perde.`}; },
+   () => { const a = pick([10, 20, 50]), k = pick([5, 6, 7, 8]), v = a * (Math.pow(2, k) - 1), nx = a * Math.pow(2, k);
+     return {q: `Um apostador usa a "estratégia de dobrar": começa apostando ${BRL(a)} e, a cada derrota, dobra a aposta seguinte. Ele perdeu ${k} rodadas seguidas. Quanto já perdeu no total?`, data: `Soma de uma PG: S = a₁ · (q^n − 1) ÷ (q − 1), com q = 2`, unit: 'R$', ans: v, tol: 0.5,
+       steps: [`Apostas perdidas: ${Array.from({length: k}, (_, i) => nf(a * Math.pow(2, i))).join(', ')}.`, `S = ${nf(a)} × (2^${k} − 1) ÷ (2 − 1) = ${nf(a)} × ${Math.pow(2, k) - 1} = <em>${nf(v)}</em>.`],
+       tip: `A próxima aposta teria de ser ${BRL(nx)}, mais que o dobro de tudo que já foi perdido. Não existe estratégia que vença a matemática: a conta acaba antes do azar.`}; }
+  ]
  ]
 ];
 
@@ -365,7 +398,8 @@ const PHASES = [
  {name: 'Cartão e dívidas', sub: 'Cuidado com o rotativo', ctx: 'Anote cada compra no cartão. Fatura, rotativo e juros que se acumulam.'},
  {name: 'Compras e parcelas', sub: 'Notebook, celular, moto', ctx: 'À vista ou parcelado? Quanto custa de verdade?'},
  {name: 'Investir', sub: 'Fazer o dinheiro render', ctx: 'Juros compostos a seu favor e metas para o futuro.'},
- {name: 'Primeiro emprego', sub: 'Do bruto ao líquido', ctx: 'Escolha sua profissão e descubra para onde vai o seu salário: INSS, imposto de renda, FGTS e férias. Valores de 2026.'}
+ {name: 'Primeiro emprego', sub: 'Do bruto ao líquido', ctx: 'Escolha sua profissão e descubra para onde vai o seu salário: INSS, imposto de renda, FGTS e férias. Valores de 2026.'},
+ {name: 'Armadilhas financeiras', sub: 'Bets, golpes e pirâmides', ctx: 'Apostas, "lucro garantido" e pirâmides: use a matemática para não cair em armadilhas.'}
 ];
 const LEVELS = ['Calouro', 'Veterano', 'Formando'];
 const CARDS = [
@@ -378,7 +412,7 @@ const CARDS = [
  {n: 7, t: 'Auxílio estudantil extra', v: 500},
  {n: 8, t: 'Reajuste do aluguel da república', v: -90}
 ];
-const MAXPTS = 60;
+const MAXPTS = 72;
 
 function parseNum(s) {
   if (typeof s !== 'string') return NaN;
@@ -415,7 +449,7 @@ const hud = () => `<div class="hud"><div><small>Fases</small><b>${S.prog.filter(
 
 /* ---------- tutorial ---------- */
 const TUT = [
-  {t: 'Seu objetivo', b: 'Passar por 5 fases da vida financeira: orçamento, cartão, compras, investimentos e primeiro emprego. Cada fase tem 3 níveis e cada nível tem 2 desafios de matemática.',
+  {t: 'Seu objetivo', b: 'Passar por 6 fases da vida financeira: orçamento, cartão, compras, investimentos, primeiro emprego e armadilhas financeiras. Cada fase tem 3 níveis e cada nível tem 2 desafios de matemática.',
    x: '<table><tr><td>Fácil</td><td>1 ponto por acerto</td></tr><tr><td>Médio</td><td>2 pontos por acerto</td></tr><tr><td>Difícil</td><td>3 pontos por acerto</td></tr></table>'},
   {t: 'Como responder', b: 'Leia a pergunta, olhe os dados e as tabelas na tela e digite só o número. Pode usar calculadora e papel.',
    x: '<p class="data">Aceito: <b>2809,86</b> ou <b>2.809,86</b>. Use vírgula para os centavos. Não escreva R$ nem %. Diferenças de centavos entram na tolerância.</p>'},
@@ -446,7 +480,7 @@ function openTut(from) { S.tutFrom = from; S.tut = 0; S.screen = 'tut'; render()
 function home() {
   el(`<div class="hero"><div class="coin" aria-hidden="true">R$</div><span class="tag">Bizuu do LEDÚ</span>
     <h1>Simulador da Vida Adulta</h1>
-    <p class="mute">Estágio, república, cartão e primeiro investimento. Passe por 5 fases, 3 níveis em cada uma, e descubra como o dinheiro realmente funciona.</p></div>
+    <p class="mute">Estágio, república, cartão e primeiro investimento. Passe por 6 fases, 3 níveis em cada uma, e descubra como o dinheiro realmente funciona.</p></div>
   <div class="card"><h3>Você começa com</h3>
     <table><tr><td>Bolsa de estágio por mês</td><td>R$ 1.800,00</td></tr><tr><td>Despesas fixas por mês</td><td>R$ 1.350,00</td></tr><tr><td>Sobra por mês</td><td>R$ 450,00</td></tr><tr class="total"><td>Saldo inicial</td><td>R$ 800,00</td></tr></table></div>
   <div class="card" style="border-color:var(--gold)"><h3>Regra de ouro</h3><p>Nunca gaste mais do que ganha.</p><p class="mute">Para cumprir, anote tudo: cada entrada e cada saída. O jogo tem um extrato que registra seu saldo a cada evento.</p></div>

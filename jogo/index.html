@@ -71,6 +71,8 @@ input{font-family:inherit;font-size:22px;font-weight:700;padding:12px 14px;borde
 .event .top{background:var(--gold);color:var(--navy);font-weight:800;font-size:13px;letter-spacing:.08em;padding:10px 14px;display:flex;justify-content:space-between}
 .event .body{padding:18px 14px;display:flex;flex-direction:column;gap:8px}
 .event .fx{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:99px;background:var(--navy);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .fx.pos{color:var(--ok)} .fx.neg{color:var(--bad)}
 .calc{font-variant-numeric:tabular-nums;font-size:16px}
 .prog{display:flex;gap:6px}
@@ -413,6 +415,13 @@ const CARDS = [
  {n: 8, t: 'Reajuste do aluguel da república', v: -90}
 ];
 const MAXPTS = 72;
+const SOBRA = 450, DESP = 1350, META = 3 * DESP;
+const goalCard = () => {
+  const pc = Math.max(0, Math.min(100, Math.round(S.saldo / META * 100))), falta = r2(META - S.saldo), meses = Math.ceil(falta / SOBRA);
+  return `<div class="card" id="goal"><h3>Meta: reserva de emergência</h3><p class="calc">3 × ${BRL(DESP)} = <b>${BRL(META)}</b></p>
+  <div class="bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da reserva"><i style="width:${pc}%"></i></div>
+  <p class="mute">${falta <= 0 ? 'Meta batida! Você já tem 3 meses de despesas guardados.' : `${pc}% da meta. Faltam ${BRL(falta)}: guardando ${BRL(SOBRA)} por mês, são mais ${meses} ${meses === 1 ? 'mês' : 'meses'}.`}</p></div>`;
+};
 
 function parseNum(s) {
   if (typeof s !== 'string') return NaN;
@@ -457,7 +466,7 @@ const TUT = [
    x: '<p class="data">Se jogar o mesmo nível de novo, os números mudam. Vale a sua melhor pontuação de cada nível.</p>'},
   {t: 'Subir e voltar de nível', b: 'Acertando pelo menos 1 desafio, você libera o próximo nível. Você pode repetir um nível ou voltar a um anterior sempre que quiser, no resultado ou pelo mapa.',
    x: '<p class="data">Medalhas: <b>Ouro</b> com 2 acertos, <b>Prata</b> com 1, <b>Bronze</b> com 0. Só prata ou ouro liberam o próximo nível.</p>'},
-  {t: 'Imprevisto e extrato', b: 'Ao fechar o nível Difícil de uma fase, você sorteia uma carta de imprevisto que mexe no seu saldo. Você começa com R$ 800,00.',
+  {t: 'Imprevisto e extrato', b: 'Ao fechar o nível Difícil de uma fase, você sorteia uma carta de imprevisto que mexe no seu saldo. Antes dela, o mês fecha e a sobra de R$ 450,00 entra no saldo. Você começa com R$ 800,00 e a meta é a reserva de emergência: 3 meses de despesas.',
    x: '<p class="data">Tudo fica registrado em <b>Meu extrato</b>, no mapa. Anote e confira seu saldo: quem anota, controla.</p>'},
   {t: 'Regra de ouro', b: 'Nunca gaste mais do que ganha. Nas Fases 1 e 2 você treina a anotar cada entrada e cada saída, e a ler a fatura do cartão antes de pagar.',
    x: '<p class="data">Na Fase 5 você escolhe uma profissão e descobre quanto sobra do salário bruto depois de INSS e imposto de renda (valores de 2026).</p>'}
@@ -483,6 +492,7 @@ function home() {
     <p class="mute">Estágio, república, cartão e primeiro investimento. Passe por 6 fases, 3 níveis em cada uma, e descubra como o dinheiro realmente funciona.</p></div>
   <div class="card"><h3>Você começa com</h3>
     <table><tr><td>Bolsa de estágio por mês</td><td>R$ 1.800,00</td></tr><tr><td>Despesas fixas por mês</td><td>R$ 1.350,00</td></tr><tr><td>Sobra por mês</td><td>R$ 450,00</td></tr><tr class="total"><td>Saldo inicial</td><td>R$ 800,00</td></tr></table></div>
+  ${goalCard()}
   <div class="card" style="border-color:var(--gold)"><h3>Regra de ouro</h3><p>Nunca gaste mais do que ganha.</p><p class="mute">Para cumprir, anote tudo: cada entrada e cada saída. O jogo tem um extrato que registra seu saldo a cada evento.</p></div>
   <div class="card"><h3>Como funciona</h3><p class="mute">Cada nível tem 2 desafios com números novos a cada partida. Acertou? Você sobe de nível. Errou? Pode voltar a um nível anterior quando quiser. No fim de cada fase, uma carta de imprevisto mexe no saldo.</p></div>
   <button class="primary" id="go" data-focus>Jogar sozinho</button>
@@ -495,7 +505,7 @@ function home() {
 
 function map() {
   const all = doneCount() === PHASES.length * 3;
-  el(`${hud()}<div style="display:flex;gap:8px;margin-bottom:8px"><button class="secondary" id="ext" style="flex:1">Meu extrato (${S.log.length})</button><button class="secondary" id="how" style="flex:1">Como jogar</button></div><h2>Mapa das fases</h2>
+  el(`${hud()}${goalCard()}<div style="display:flex;gap:8px;margin-bottom:8px"><button class="secondary" id="ext" style="flex:1">Meu extrato (${S.log.length})</button><button class="secondary" id="how" style="flex:1">Como jogar</button></div><h2>Mapa das fases</h2>
   ${PHASES.map((P, ph) => {
     const open = unlocked(ph, 0);
     return `<section class="phase ${open ? '' : 'locked'}" aria-label="Fase ${ph + 1}"><header><div><h3>Fase ${ph + 1} · ${P.sub}</h3><h2 style="font-size:19px">${P.name}</h2></div></header>
@@ -570,12 +580,12 @@ function card() {
   if (!c) {
     el(`${hud()}<h3>Fim da fase ${S.ph + 1}</h3><h2>Hora do imprevisto</h2><p class="mute">Toda fase termina com um evento da vida real que mexe no seu saldo.</p><button class="primary" id="draw" data-focus>Sortear carta</button><button class="secondary" id="cback" style="margin-top:10px">← Voltar ao mapa</button>`);
     document.getElementById('cback').onclick = () => { S.screen = 'map'; render(); };
-    document.getElementById('draw').onclick = () => { const k = S.cards[S.ph], before = S.saldo; S.saldo = r2(S.saldo + k.v); S.cardDone[S.ph] = true; S.log.push({t: k.t, v: k.v, s: S.saldo}); S.drawn = Object.assign({}, k, {before}); render(); };
+    document.getElementById('draw').onclick = () => { const k = S.cards[S.ph], b0 = S.saldo, mid = r2(b0 + SOBRA); S.log.push({t: `Fim do mês ${S.ph + 1}: sobra (entradas − despesas fixas)`, v: SOBRA, s: mid}); S.saldo = r2(mid + k.v); S.cardDone[S.ph] = true; S.log.push({t: k.t, v: k.v, s: S.saldo}); S.drawn = Object.assign({}, k, {before: mid, b0}); render(); };
     return;
   }
   const sg = c.v >= 0 ? '+' : '−';
   el(`${hud()}<div class="event"><div class="top"><span>EVENTO Nº ${c.n}</span><span>BIZUU DO LEDÚ</span></div><div class="body"><p><b>${c.t}</b></p><div class="fx ${c.v >= 0 ? 'pos' : 'neg'}">${sg} ${BRL(Math.abs(c.v))}</div></div></div>
-  <div class="card"><h3>Atualize o saldo</h3><p class="calc">${BRL(c.before)} ${sg} ${BRL(Math.abs(c.v))} = <b>${BRL(S.saldo)}</b></p><p class="mute">saldo novo = saldo anterior ± efeito da carta</p></div>
+  <div class="card"><h3>Atualize o saldo</h3><p class="calc">1) Fim do mês: ${BRL(c.b0)} + ${BRL(SOBRA)} de sobra = <b>${BRL(c.before)}</b></p><p class="calc">2) Imprevisto: ${BRL(c.before)} ${sg} ${BRL(Math.abs(c.v))} = <b>${BRL(S.saldo)}</b></p><p class="mute">Cada fase é um mês: a sobra entra no saldo, e depois a carta mexe nele.</p></div>${goalCard()}
   <button class="primary" id="nx" data-focus>Voltar ao mapa</button>`);
   document.getElementById('nx').onclick = () => { S.drawn = null; S.screen = 'map'; render(); };
 }
@@ -585,8 +595,9 @@ function end() {
   const title = pc >= 0.85 ? 'Mestre das finanças' : pc >= 0.6 ? 'Pronto para a vida adulta' : pc >= 0.35 ? 'No caminho certo' : 'Ainda dá tempo de aprender';
   el(`<div class="hero"><span class="tag">Resultado final</span><h1>${title}</h1></div>
   <div class="grid2"><div class="card"><h3>Pontos</h3><div class="big">${p}</div><p class="mute">de ${MAXPTS} possíveis</p></div>
-  <div class="card"><h3>Saldo final</h3><p style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">${BRL(S.saldo)}</p><p class="mute">começou com R$ 800,00</p></div></div>
+  <div class="card"><h3>Saldo final</h3><p style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">${BRL(S.saldo)}</p><p class="mute">começou com R$ 800,00 e ganhou R$ 450,00 de sobra por mês</p></div></div>
   <div class="card"><h3>Desempenho por fase</h3><table>${PHASES.map((P, ph) => `<tr><td>${P.name}</td><td>${S.prog[ph].reduce((a, m) => a + m.pts, 0)} de 12</td></tr>`).join('')}</table></div>
+  ${goalCard()}
   <div class="card" style="border-color:var(--gold)"><h3>Regra de ouro</h3><p>${S.saldo >= 0 ? 'Você terminou com saldo positivo: gastou menos do que ganhou.' : 'Você terminou no vermelho: gastou mais do que ganhou. Na vida real, o caderno de gastos teria avisado antes.'}</p></div>
   <button class="primary" id="again" data-focus>Jogar de novo</button><button class="secondary" id="eback" style="margin-top:10px">← Voltar ao mapa</button>`);
   document.getElementById('again').onclick = () => { newGame(); S.screen = 'map'; render(); };
