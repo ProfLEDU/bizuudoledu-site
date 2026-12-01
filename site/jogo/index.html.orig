@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1F3F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vida Adulta">
+<title>Simulador da Vida Adulta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Direção: app de celular em coluna única, azul-marinho profundo com dourado como destaque; cartas e níveis em blocos de cor. */
+:root{
+  --navy:#0B1F3F; --navy2:#13305F; --navy3:#1B427F; --gold:#D4A017; --ink:#F3F5FA; --mute:#A9B6CF;
+  --ok:#3FBF8A; --bad:#F0705F; --line:#2A4677;
+  --font:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--navy);color:var(--ink);font-family:var(--font)}
+body{display:flex;justify-content:center}
+#app{width:100%;max-width:560px;min-height:100vh;padding:16px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:34px;line-height:1.1;font-weight:800;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;font-weight:700;text-wrap:balance}
+h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);font-weight:700}
+p{font-size:16px;line-height:1.5}
+.mute{color:var(--mute)}
+.tag{align-self:flex-start;display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);padding:3px 8px;border-radius:99px}
+.coin{width:88px;height:88px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:800;font-size:34px;display:grid;place-items:center}
+.hero{display:flex;flex-direction:column;gap:14px;padding-top:24px}
+.card{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+button{font-family:inherit;font-size:16px;font-weight:700;border:0;border-radius:12px;padding:14px 16px;cursor:pointer;min-height:48px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.primary{background:var(--gold);color:var(--navy)}
+.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.hud{position:sticky;top:0;z-index:2;background:var(--navy);padding:8px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hud div{background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.hud small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.hud b{font-size:15px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:17px}
+td{padding:8px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:600}
+tr.total td{border-bottom:0;font-weight:800;color:var(--gold)}
+.lvl{display:flex;justify-content:space-between;align-items:center}
+.chip{font-size:12px;font-weight:800;letter-spacing:.08em;padding:5px 10px;border-radius:99px}
+.chip.f{background:var(--navy3);color:var(--ink)}
+.chip.m{background:#2D5DA8;color:#fff}
+.chip.d{background:var(--gold);color:var(--navy)}
+.q{font-size:20px;line-height:1.5}
+.qd{font-size:18px;line-height:1.6;color:var(--ink)}
+.qd b,.qd strong{color:var(--gold)}
+.data{font-size:13px;color:var(--mute);line-height:1.5}
+label{font-size:13px;font-weight:600;color:var(--mute)}
+input{font-family:inherit;font-size:22px;font-weight:700;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--navy);color:var(--ink);width:100%;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;align-items:center}
+.row .unit{white-space:nowrap;color:var(--mute);font-weight:600;font-size:14px}
+.res{border-radius:14px;padding:14px;border:2px solid}
+.res.ok{border-color:var(--ok);background:rgba(63,191,138,.12)}
+.res.no{border-color:var(--bad);background:rgba(240,112,95,.12)}
+.res b.v{font-size:20px}
+.step{background:var(--navy);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:17px;line-height:1.6}
+.step em{font-style:normal;color:var(--gold);font-weight:700}
+.event{background:var(--navy);border:2px solid var(--gold);border-radius:16px;overflow:hidden}
+.event .top{background:var(--gold);color:var(--navy);font-weight:800;font-size:13px;letter-spacing:.08em;padding:10px 14px;display:flex;justify-content:space-between}
+.event .body{padding:18px 14px;display:flex;flex-direction:column;gap:8px}
+.event .fx{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.fx.pos{color:var(--ok)} .fx.neg{color:var(--bad)}
+.calc{font-variant-numeric:tabular-nums;font-size:16px}
+.prog{display:flex;gap:6px}
+.prog i{flex:1;height:6px;border-radius:4px;background:var(--line)}
+.prog i.on{background:var(--gold)}
+.big{font-size:56px;font-weight:800;color:var(--gold);line-height:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .card{align-items:flex-start}
+@media (prefers-reduced-motion:no-preference){.event{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:scale(1);opacity:1}}}
+
+.phase{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.phase.locked{opacity:.5}
+.phase header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.missions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mis{background:var(--navy);border:1px solid var(--line);border-radius:12px;padding:10px 8px;color:var(--ink);text-align:left;display:flex;flex-direction:column;gap:4px;min-height:84px;font-size:13px}
+.mis b{font-size:14px}
+.mis small{color:var(--mute);font-weight:600;font-size:11px}
+.mis:disabled{opacity:.45}
+.medal{font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:99px;align-self:flex-start}
+.medal.ouro{background:var(--gold);color:var(--navy)}
+.medal.prata{background:#C9D3E6;color:var(--navy)}
+.medal.bronze{background:#B87333;color:#fff}
+.portal{display:flex;align-items:center;justify-content:center;min-height:48px;color:var(--ink);font-weight:700;font-size:15px}
+.portal:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>"use strict";
+/* ---------- utilidades ---------- */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const NF2 = {minimumFractionDigits: 2, maximumFractionDigits: 2};
+const BRL = n => 'R$ ' + n.toLocaleString('pt-BR', NF2);
+const nf = n => Number.isInteger(n) ? n.toLocaleString('pt-BR') : n.toLocaleString('pt-BR', NF2);
+const nz = n => n.toLocaleString('pt-BR', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+const fx = (n, d = 6) => n.toFixed(d).replace('.', ',');
+const r2 = n => Math.round((n + 1e-9) * 100) / 100;
+const r1 = n => Math.round(n * 10) / 10;
+const dec = p => (1 + p / 100).toFixed(p % 1 === 0 && p >= 1 ? 2 : 3).replace('.', ',');
+const retry = fn => { for (let k = 0; k < 500; k++) { const r = fn(); if (r) return r; } throw new Error('gerador'); };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------- geradores de questões (resposta sempre calculada) ---------- */
+const FIN_ITEMS = [['um notebook', 3200], ['um celular', 2400], ['uma moto', 12000], ['uma bicicleta elétrica', 4500]];
+function mkFin() {
+  const [item, P] = pick(FIN_ITEMS), n = pick([10, 12, 18]), pct = pick([8, 12, 15, 20]);
+  const R = Math.ceil(P * (1 + pct / 100) / n);
+  return {item, P, n, R, total: n * R, juros: n * R - P};
+}
+const pvAt = (R, n, i) => R * (1 - Math.pow(1 + i, -n)) / i;
+
+
+/* ---------- tabelas 2026 (atualizar todo ano) ----------
+   INSS: Portaria Interministerial MPS/MF nº 13/2026. IR: Lei 15.270/2025. Salário mínimo: Decreto 12.797/2025. */
+const TAB = {
+  inss: {b1: 1621.00, b2: 2902.84, b3: 4354.27, teto: 8475.55, a: [0.075, 0.09, 0.12, 0.14]},
+  ir: {simpl: 607.20, faixas: [[2428.80, 0, 0], [2826.65, 0.075, 182.16], [3751.05, 0.15, 394.16], [4664.68, 0.225, 675.49], [Infinity, 0.275, 908.73]],
+       lim1: 5000, lim2: 7350, redA: 978.62, redB: 0.133145}
+};
+function inssParts(S) {
+  const t = TAB.inss, s = Math.min(S, t.teto), parts = [r2(Math.min(s, t.b1) * t.a[0]), 0, 0, 0];
+  if (s > t.b1) parts[1] = r2((Math.min(s, t.b2) - t.b1) * t.a[1]);
+  if (s > t.b2) parts[2] = r2((Math.min(s, t.b3) - t.b2) * t.a[2]);
+  if (s > t.b3) parts[3] = r2((s - t.b3) * t.a[3]);
+  return parts;
+}
+const sumR = a => r2(a.reduce((x, y) => x + y, 0));
+function calcNet(S) {
+  const parts = inssParts(S), inss = sumR(parts), useInss = inss > TAB.ir.simpl, ded = useInss ? inss : TAB.ir.simpl, base = r2(S - ded);
+  const fa = TAB.ir.faixas.find(f => base <= f[0]), imp = Math.max(0, r2(base * fa[1] - fa[2]));
+  let red = 0;
+  if (S <= TAB.ir.lim1) red = imp; else if (S <= TAB.ir.lim2) red = Math.max(0, r2(TAB.ir.redA - TAB.ir.redB * S));
+  const ir = Math.max(0, r2(imp - red));
+  return {parts, inss, useInss, ded, base, fa, imp, red, ir, net: r2(S - inss - ir)};
+}
+const DATA_INSS = 'INSS (cada faixa incide só sobre a parte do salário que cai nela): 7,5% até 1.621,00; 9% de 1.621,01 a 2.902,84; 12% de 2.902,85 a 4.354,27; 14% de 4.354,28 a 8.475,55.';
+const DATA_IR = 'IR: base = bruto − o maior entre INSS e R$ 607,20. Tabela: até 2.428,80 isento; 7,5% (− 182,16) até 2.826,65; 15% (− 394,16) até 3.751,05; 22,5% (− 675,49) até 4.664,68; 27,5% (− 908,73) acima. Entre 5.000,01 e 7.350,00 há uma redução: 978,62 − 0,133145 × salário bruto.';
+const inssSteps = S0 => { const t = TAB.inss, S = Math.min(S0, t.teto), P = inssParts(S), out = [];
+  if (S0 > t.teto) out.push(`Teto do INSS: o cálculo para em ${nf(t.teto)}. Seu salário passa disso, então usamos ${nf(t.teto)}.`);
+  out.push(`Faixa 1: ${nf(Math.min(S, t.b1))} × 7,5% = ${nf(P[0])}.`);
+  if (S > t.b1) out.push(`Faixa 2: (${nf(Math.min(S, t.b2))} − ${nf(t.b1)}) × 9% = ${nf(P[1])}.`);
+  if (S > t.b2) out.push(`Faixa 3: (${nf(Math.min(S, t.b3))} − ${nf(t.b2)}) × 12% = ${nf(P[2])}.`);
+  if (S > t.b3) out.push(`Faixa 4: (${nf(S)} − ${nf(t.b3)}) × 14% = ${nf(P[3])}.`);
+  out.push(`INSS = ${P.filter(x => x > 0).map(nf).join(' + ')} = <em>${nf(sumR(P))}</em>.`); return out; };
+const irSteps = (S, c) => { const a = c.fa, out = [`Dedução do IR: o maior entre o INSS (${nf(c.inss)}) e o desconto simplificado (607,20) é ${c.useInss ? 'o INSS' : 'o simplificado'}: ${nf(c.ded)}. Base = ${nf(S)} − ${nf(c.ded)} = ${nf(c.base)}.`];
+  out.push(a[1] === 0 ? `Base até 2.428,80: faixa isenta, imposto da tabela = 0,00.` : `Imposto pela tabela: ${nf(c.base)} × ${nz(a[1] * 100)}% − ${nf(a[2])} = ${nf(c.imp)}.`);
+  if (S <= TAB.ir.lim1) out.push(`Salário até 5.000,00: a redução zera o imposto. IR = <em>0,00</em>.`);
+  else if (S <= TAB.ir.lim2) out.push(`Redução: 978,62 − 0,133145 × ${nf(S)} = ${nf(c.red)}. IR = ${nf(c.imp)} − ${nf(c.red)} = <em>${nf(c.ir)}</em>.`);
+  else out.push(`Acima de 7.350,00 não há redução. IR = <em>${nf(c.ir)}</em>.`);
+  return out; };
+
+/* ---------- caderno de gastos ---------- */
+const GASTOS = [['Aluguel da república', [600, 700, 750, 800]], ['Mercado', [280, 320, 350, 400]], ['Transporte', [90, 110, 130, 150]], ['Celular e internet', [50, 60, 80]],
+  ['Delivery', [120, 150, 180, 220]], ['Streaming e apps', [40, 55, 70]], ['Lazer e saídas', [100, 150, 200, 250]], ['Material de estudo', [60, 80, 100]]];
+function caderno(alto) {
+  const bolsa = alto ? pick([1500, 1800]) : pick([1500, 1800, 2000]), fr = alto ? 0 : pick([0, 200, 300]);
+  const rendas = [['Bolsa de estágio', bolsa]]; if (fr) rendas.push(['Freela de fim de semana', fr]);
+  const gs = [GASTOS[0], ...shuffle(GASTOS.slice(1)).slice(0, 4)].map(([n, v]) => [n, pick(alto ? v.slice(-2) : v)]);
+  const R = rendas.reduce((a, x) => a + x[1], 0), G = gs.reduce((a, x) => a + x[1], 0);
+  const tb = `<table><tr><td colspan="2"><b>Entradas</b></td></tr>${rendas.map(x => `<tr><td>${x[0]}</td><td>${BRL(x[1])}</td></tr>`).join('')}<tr><td colspan="2"><b>Saídas</b></td></tr>${gs.map(x => `<tr><td>${x[0]}</td><td>${BRL(x[1])}</td></tr>`).join('')}</table>`;
+  return {rendas, gs, R, G, tb};
+}
+const sumv = a => a.reduce((s, x) => s + x[1], 0);
+const GOLD = 'Regra de ouro: nunca gaste mais do que ganha. Só dá para respeitar isso se você anotar tudo o que entra e tudo o que sai.';
+
+const COMPRAS = [['Mercado', [180, 240, 310]], ['Farmácia', [45, 70, 95]], ['Restaurante', [60, 85, 120]], ['Roupas', [130, 180, 240]], ['Aplicativo de corrida', [35, 55, 80]],
+  ['Assinatura de streaming', [30, 40, 55]], ['Curso online', [90, 120, 150]], ['Presente de aniversário', [70, 100, 150]], ['Combustível', [100, 150, 200]]];
+function fatura() {
+  const par = pick([119, 139, 159]), n = pick([3, 4, 5, 6]), its = [[`Parcela ${n}/10 do celular`, par], ...shuffle(COMPRAS).slice(0, 5).map(([x, v]) => [x, pick(v)])];
+  const F = sumv(its), tb = `<table><tr><td colspan="2"><b>Lançamentos anotados da fatura</b></td></tr>${its.map(x => `<tr><td>${x[0]}</td><td>${BRL(x[1])}</td></tr>`).join('')}</table>`;
+  return {its, F, tb};
+}
+
+/* Salário inicial médio, CLT 40h: Mapa do Ensino Superior (Semesp), via QueroBolsa, nov/2026. Enfermagem: piso nacional, Lei 14.434/2022. */
+const PROFS = [
+  {n: 'Medicina', s: 13891, f: 'Semesp'}, {n: 'Odontologia', s: 5809, f: 'Semesp'}, {n: 'Engenharia', s: 5764, f: 'Semesp'},
+  {n: 'Economia', s: 4922, f: 'Semesp'}, {n: 'Direito', s: 4320, f: 'Semesp'}, {n: 'Medicina Veterinária', s: 4309, f: 'Semesp'},
+  {n: 'Tecnologia da Informação', s: 4303, f: 'Semesp'}, {n: 'Arquitetura e Urbanismo', s: 4002, f: 'Semesp'},
+  {n: 'Psicologia', s: 3877, f: 'Semesp'}, {n: 'Ciências Contábeis', s: 3753, f: 'Semesp'}, {n: 'Enfermagem', s: 4750, f: 'piso nacional'}
+];
+let PROF_I = 0;
+const offer = () => Math.round(PROFS[PROF_I].s * pick([0.9, 1, 1.1, 1.2]) / 10) * 10;
+const profN = () => PROFS[PROF_I].n;
+
+const GEN = [
+ /* FASE 1 - Orçamento */
+ [
+  [ // nível 1: caderno de gastos
+   () => { const c = retry(() => { const x = caderno(); const s = x.R - x.G; return s >= 80 && s <= 500 ? x : null; }), s = c.R - c.G;
+     return {q: `Anotar é o primeiro passo. Veja o caderno do seu mês e calcule: quanto sobrou?`, data: c.tb, raw: {R: sumv(c.rendas), G: sumv(c.gs)}, unit: 'R$', ans: s, tol: 0.5,
+       steps: [`Total de entradas: ${c.rendas.map(x => nf(x[1])).join(' + ')} = ${nf(c.R)}.`, `Total de saídas: ${c.gs.map(x => nf(x[1])).join(' + ')} = ${nf(c.G)}.`, `Sobra = ${nf(c.R)} − ${nf(c.G)} = <em>${nf(s)}</em>.`],
+       tip: `${GOLD} Sobra = entradas − saídas.`}; },
+   () => { const c = retry(() => { const x = caderno(true); const d = x.G - x.R; return d >= 60 && d <= 400 ? x : null; }), d = c.G - c.R;
+     return {q: `Veja o caderno deste mês. Você gastou mais do que ganhou. Quanto faltou para fechar as contas?`, data: c.tb, raw: {R: sumv(c.rendas), G: sumv(c.gs)}, unit: 'R$', ans: d, tol: 0.5,
+       steps: [`Entradas: ${nf(c.R)}. Saídas: ${nf(c.G)}.`, `Falta = saídas − entradas = ${nf(c.G)} − ${nf(c.R)} = <em>${nf(d)}</em>.`],
+       tip: 'Esse buraco sai da reserva, do cartão ou do cheque especial, e os dois últimos cobram juros. Sem o caderno, você só descobre no fim do mês.'}; }
+  ],
+  [ // nível 2: gastos invisíveis e reserva
+   () => { const lp = pick([5, 6, 7, 8]), dl = pick([20, 22]), ap = pick([12, 15, 18, 20]), nv = pick([6, 8, 10]), as = pick([19.9, 27.9, 34.9]), na = pick([2, 3]),
+       i1 = lp * dl, i2 = ap * nv, i3 = r2(as * na), tot = r2(i1 + i2 + i3);
+     return {q: `Gastos pequenos passam batido quando você não anota. Neste mês você registrou: lanche de ${BRL(lp)} em ${dl} dias, ${nv} corridas de aplicativo de ${BRL(ap)} cada e ${na} assinaturas esquecidas de ${BRL(as)} cada. Quanto esses gastos "invisíveis" somaram?`,
+       raw: {inv: [i1, i2, i3]}, unit: 'R$', ans: tot, tol: 0.5,
+       steps: [`Lanches: ${nf(lp)} × ${dl} = ${nf(i1)}.`, `Corridas: ${nf(ap)} × ${nv} = ${nf(i2)}.`, `Assinaturas: ${nf(as)} × ${na} = ${nf(i3)}.`, `Total = ${nf(i1)} + ${nf(i2)} + ${nf(i3)} = <em>${nf(tot)}</em>.`],
+       tip: 'Gasto pequeno e repetido vira gasto grande. Anotar cada um por 30 dias mostra para onde o dinheiro realmente vai.'}; },
+   () => { const D = pick([900, 1000, 1200, 1350, 1500]), P = pick([150, 200, 250, 300, 400]), m = Math.ceil(3 * D / P);
+     return {q: `Uma reserva de emergência deve cobrir 3 meses de despesas fixas. Com despesas de ${BRL(D)} por mês, guardando ${BRL(P)} por mês (sem rendimento), em quantos meses a reserva fica pronta?`, unit: 'meses', ans: m, tol: 0.01,
+       steps: [`Reserva = 3 × ${nf(D)} = ${nf(3 * D)}.`, `${nf(3 * D)} ÷ ${nf(P)} = ${nz(3 * D / P)}. Arredonda para cima: <em>${m} meses</em>.`], tip: 'Reserva de emergência: de 3 a 6 meses de despesas fixas.'}; }
+  ],
+  [ // nível 3
+   () => retry(() => {
+     const D = pick([1200, 1350, 1500]), P = pick([500, 600, 700, 800]), ip = pick([0.5, 0.8, 1]), i = ip / 100, R = 6 * D;
+     const ar = Math.round((1 + R * i / P) * 10000) / 10000, la = Math.log(ar), lb = Math.log(1 + i), nc = la / lb, fr = nc - Math.floor(nc);
+     if (fr < 0.15 || fr > 0.85) return null;
+     const m = Math.ceil(nc), us = fx(1 + i, 3), is = fx(i, 3);
+     return {q: `A reserva de emergência ideal é de 6 meses de despesas fixas, e as suas são de ${BRL(D)} por mês. Guardando ${BRL(P)} por mês em uma aplicação que rende ${nz(ip)}% ao mês (depósito no fim de cada mês), em quantos meses a reserva fica pronta?`,
+       data: `Dados: ln ${fx(ar, 4)} = ${la.toFixed(4).replace('.', ',')} e ln ${us} = ${lb.toFixed(6).replace('.', ',')}. M = P · [(1+i)^n − 1] ÷ i`, unit: 'meses', ans: m, tol: 0.01,
+       steps: [`Reserva = 6 × ${nf(D)} = ${nf(R)}.`, `${nf(R)} = ${nf(P)} · [(${us})^n − 1] ÷ ${is}, então (${us})^n = 1 + ${nf(R)} × ${is} ÷ ${nf(P)} = ${fx(ar, 4)}.`,
+         `n = ln ${fx(ar, 4)} ÷ ln ${us} = ${la.toFixed(4).replace('.', ',')} ÷ ${lb.toFixed(6).replace('.', ',')} = ${nz(r2(nc))}. Arredonda para cima: <em>${m} meses</em>.`],
+       tip: `Sem rendimento seriam ${nz(r2(R / P))} meses (${Math.ceil(R / P)} arredondando). O juro ajuda, mas o que mais pesa é quanto você guarda.`}; }),
+   () => { const A = pick([800, 900, 1000, 1200]), r = pick([6, 8, 10]), f = Math.pow(1 + r / 100, 3), d = dec(r);
+     return {q: `Seu aluguel é de ${BRL(A)} e sobe ${r}% ao ano. Quanto você pagará depois de 3 reajustes?`, data: `Dado: ${d}^3 = ${fx(f)}`, unit: 'R$', ans: r2(A * f), tol: 0.5,
+       steps: [`Cada reajuste multiplica por ${d}.`, `${nf(A)} × ${d}³ = ${nf(A)} × ${fx(f)} = <em>${nf(r2(A * f))}</em>.`], tip: 'Reajustes se acumulam em cima do valor já reajustado, por isso não é 3 × r%.'}; }
+  ]
+ ],
+ /* FASE 2 - Cartão e dívidas */
+ [
+  [
+   () => { const f = fatura();
+     return {q: `Quem anota cada compra no cartão sabe quanto vai pagar. Veja os lançamentos que você anotou neste mês e calcule o valor total da fatura.`, data: f.tb, unit: 'R$', ans: f.F, tol: 0.5,
+       steps: [`Some todos os lançamentos: ${f.its.map(x => nf(x[1])).join(' + ')} = <em>${nf(f.F)}</em>.`], tip: 'Parcelas de compras antigas também entram na fatura. Se você não anota, a fatura vem como surpresa.'}; },
+   () => { const C = pick([1000, 1500, 2000, 2500, 3000]), i = pick([10, 12, 14]), d = dec(i);
+     return {q: `Você deixou ${BRL(C)} da fatura do cartão sem pagar. O rotativo cobra ${i}% ao mês. Qual é a dívida depois de 1 mês?`, unit: 'R$', ans: r2(C * (1 + i / 100)), tol: 0.5,
+       steps: [`Aumento de ${i}% = multiplicar por ${d}.`, `${nf(C)} × ${d} = <em>${nf(r2(C * (1 + i / 100)))}</em>.`], tip: '"Aumento de i%" vira o fator (1 + i/100). Gastar mais do que ganha no cartão é pegar dinheiro emprestado a juros altos.'}; }
+  ],
+  [
+   () => { const C = pick([1000, 1500, 2000, 2500]), i = pick([10, 12, 15]), t = pick([2, 3, 4]), f = Math.pow(1 + i / 100, t), d = dec(i);
+     return {q: `Você deve ${BRL(C)} no rotativo do cartão, a ${i}% ao mês, e não paga nada por ${t} meses. Qual é a dívida?`, data: `Dado: ${d}^${t} = ${fx(f)}`, unit: 'R$', ans: r2(C * f), tol: 0.5,
+       steps: [`Juros compostos: M = C · (1+i)^t.`, `${nf(C)} × ${d}^${t} = ${nf(C)} × ${fx(f)} = <em>${nf(r2(C * f))}</em>.`], tip: `Cada mês multiplica por ${d}. Em ${t} meses a dívida cresce ${nz(r1((f - 1) * 100))}%, e não ${t * i}% como em juros simples.`}; },
+   () => { const f = retry(() => { const x = fatura(); return x.F >= 600 ? x : null; }), fr = pick([0.3, 0.4, 0.5, 0.6]), X = Math.round(f.F * fr / 10) * 10, rem = f.F - X, i = pick([10, 12, 15]), d = dec(i), v = r2(rem * (1 + i / 100));
+     return {q: `Veja a fatura que você anotou. Neste mês só dá para pagar ${BRL(X)}, e o restante vai para o rotativo, a ${i}% ao mês. Quanto você deve no mês seguinte?`, data: f.tb, unit: 'R$', ans: v, tol: 0.5,
+       steps: [`Fatura: ${f.its.map(x => nf(x[1])).join(' + ')} = ${nf(f.F)}.`, `Restante: ${nf(f.F)} − ${nf(X)} = ${nf(rem)}.`, `${nf(rem)} × ${d} = <em>${nf(v)}</em>.`],
+       tip: 'Os juros só incidem sobre o que ficou sem pagar. Pagar mais, mesmo sem quitar tudo, reduz o juro. Regra de ouro: não gaste no cartão mais do que vai conseguir pagar.'}; }
+  ],
+  [
+   () => { const i = pick([8, 10, 12, 15, 20]), l = Math.log(1 + i / 100), ans = r1(Math.log(2) / l), d = dec(i);
+     return {q: `Uma dívida cresce ${i}% ao mês de juros compostos. Em quantos meses ela dobra?`, data: `Dados: ln 2 = 0,6931 e ln ${d} = ${l.toFixed(4).replace('.', ',')}`, unit: 'meses', ans, tol: 0.25,
+       steps: [`2 = ${d}^t, então t = ln 2 ÷ ln ${d}.`, `t = 0,6931 ÷ ${l.toFixed(4).replace('.', ',')} = <em>${nz(ans)} meses</em>.`], tip: `Regra do 72: 72 ÷ ${i} = ${nz(r1(72 / i))} meses, uma ótima estimativa.`}; },
+   () => { const i = pick([2, 3, 5]), f = Math.pow(1 + i / 100, 12), ans = r1((f - 1) * 100), d = dec(i);
+     return {q: `Um empréstimo cobra ${i}% ao mês. Qual é a taxa equivalente ao ano, em %?`, data: `Dado: ${d}^12 = ${fx(f)}`, unit: '% a.a.', ans, tol: 0.5,
+       steps: [`Taxa anual = (1 + i)^12 − 1.`, `${fx(f)} − 1 = ${fx(f - 1)}, ou seja <em>${nz(ans)}% ao ano</em>.`], tip: `Taxas mensais não se somam: ${i}% ao mês não são ${i * 12}% ao ano.`}; }
+  ]
+ ],
+ /* FASE 3 - Compras e parcelas */
+ [
+  [
+   () => { const o = mkFin();
+     return {q: `${cap(o.item)} custa ${BRL(o.P)} à vista, ou ${o.n} parcelas de ${BRL(o.R)}. Quanto você paga de juros no parcelado?`, unit: 'R$', ans: o.juros, tol: 0.5,
+       steps: [`Total parcelado: ${o.n} × ${nf(o.R)} = ${nf(o.total)}.`, `Juros = ${nf(o.total)} − ${nf(o.P)} = <em>${nf(o.juros)}</em>.`], tip: 'Juros = total pago − valor à vista.'}; },
+   () => { const o = mkFin();
+     return {q: `${cap(o.item)} custa ${BRL(o.P)} à vista, ou ${o.n} parcelas de ${BRL(o.R)}. Quanto você paga no total, no parcelado?`, unit: 'R$', ans: o.total, tol: 0.5,
+       steps: [`${o.n} × ${nf(o.R)} = <em>${nf(o.total)}</em>.`], tip: 'Parcela × número de parcelas = total pago.'}; }
+  ],
+  [
+   () => { const o = mkFin(), ans = r1(o.juros / o.P * 100);
+     return {q: `${cap(o.item)} custa ${BRL(o.P)} à vista, ou ${o.n} parcelas de ${BRL(o.R)}. Os juros representam quantos % do valor à vista?`, unit: '%', ans, tol: 0.1,
+       steps: [`Juros = ${nf(o.n * o.R)} − ${nf(o.P)} = ${nf(o.juros)}.`, `${nf(o.juros)} ÷ ${nf(o.P)} = ${fx(o.juros / o.P, 4)} = <em>${nz(ans)}%</em>.`], tip: 'Esse percentual é o acréscimo total. A taxa mensal real é diferente, e é o que a fase seguinte revela.'}; },
+   () => { const [item] = pick(FIN_ITEMS), P = pick([1000, 1500, 2000, 2500]), d = pick([5, 8, 10, 12]), desc = P * d / 100, ans = P - desc;
+     return {q: `Uma loja anuncia ${item} por ${BRL(P)} em 10x sem juros, ou à vista com ${d}% de desconto. Quanto você paga à vista?`, unit: 'R$', ans, tol: 0.5,
+       steps: [`Desconto: ${nf(P)} × ${d}% = ${nf(desc)}.`, `À vista: ${nf(P)} − ${nf(desc)} = <em>${nf(ans)}</em>.`], tip: `Desconto de ${d}% = multiplicar por ${nz((100 - d) / 100)}.`}; }
+  ],
+  [
+   () => retry(() => {
+     const o = mkFin(), P = o.P, n = o.n, R = o.R;
+     let lo = 1e-6, hi = 0.3;
+     for (let k = 0; k < 80; k++) { const mid = (lo + hi) / 2; if (pvAt(R, n, mid) > P) lo = mid; else hi = mid; }
+     const ist = (lo + hi) / 2 * 100, i1 = Math.floor(ist * 2) / 2, i2 = i1 + 0.5;
+     if (i1 <= 0) return null;
+     const pv1 = Math.round(pvAt(R, n, i1 / 100)), pv2 = Math.round(pvAt(R, n, i2 / 100));
+     if (!(pv1 > P && P > pv2)) return null;
+     const est = r2(i1 + 0.5 * (pv1 - P) / (pv1 - pv2));
+     if (Math.abs(est - ist) > 0.08) return null;
+     return {q: `${cap(o.item)} custa ${BRL(P)} à vista, ou ${n} parcelas de ${BRL(R)}. Estime a taxa de juros compostos real do parcelamento, em % ao mês.`,
+       data: `Dados: as ${n} parcelas de ${BRL(R)} valem ${BRL(pv1)} hoje a ${nz(i1)}% ao mês e ${BRL(pv2)} a ${nz(i2)}% ao mês.`, unit: '% a.m.', ans: est, tol: 0.15,
+       steps: [`A ${nz(i1)}%, o valor presente (${nf(pv1)}) é maior que o preço à vista (${nf(P)}). A ${nz(i2)}%, é menor (${nf(pv2)}). A taxa está entre as duas.`,
+         `Interpolando: ${nz(i1)} + 0,5 × (${nf(pv1)} − ${nf(P)}) ÷ (${nf(pv1)} − ${nf(pv2)}) = <em>${nz(est)}% ao mês</em>.`], tip: 'Se o valor presente ficou acima do preço à vista, a taxa testada está baixa. Subir a taxa reduz o valor presente.'};
+   }),
+   () => { const R = pick([100, 150, 200, 250]), n = pick([6, 10, 12]), ip = pick([0.8, 1, 1.2]), i = ip / 100, f = Math.pow(1 + i, -n), PV = r2(R * (1 - f) / i), us = fx(1 + i, 3);
+     return {q: `Uma compra em ${n}x sem juros de ${BRL(R)}. Se o seu dinheiro rende ${nz(ip)}% ao mês, quanto valem hoje as ${n} parcelas juntas (valor presente)?`, data: `Dado: ${us}^(−${n}) = ${fx(f)}. VP = R · [1 − (1+i)^(−n)] ÷ i`, unit: 'R$', ans: PV, tol: 1,
+       steps: [`VP = ${nf(R)} × [1 − ${fx(f)}] ÷ ${fx(i, 3)}.`, `VP = ${nf(R)} × ${fx((1 - f) / i, 4)} = <em>${nf(PV)}</em>.`], tip: `As parcelas somam ${nf(n * R)}, mas valem ${nf(PV)} hoje. Compare esse valor com o preço à vista para decidir.`}; }
+  ]
+ ],
+ /* FASE 4 - Investir */
+ [
+  [
+   () => { const C = pick([1000, 2000, 3000, 5000]), ip = pick([0.8, 1, 1.2]), n = pick([6, 12]), f = Math.pow(1 + ip / 100, n), us = fx(1 + ip / 100, 3);
+     return {q: `Você aplica ${BRL(C)} a ${nz(ip)}% ao mês durante ${n} meses. Quanto tem no final?`, data: `Dado: ${us}^${n} = ${fx(f)}`, unit: 'R$', ans: r2(C * f), tol: 0.5,
+       steps: [`M = C · (1+i)^n = ${nf(C)} × ${fx(f)} = <em>${nf(r2(C * f))}</em>.`], tip: 'Nos juros compostos, cada mês rende em cima do que já rendeu.'}; },
+   () => { const C = pick([1000, 2000, 3000, 5000]), ip = pick([0.8, 1, 1.2]), n = pick([6, 12]), f = Math.pow(1 + ip / 100, n), us = fx(1 + ip / 100, 3), M = r2(C * f);
+     return {q: `Você aplica ${BRL(C)} a ${nz(ip)}% ao mês durante ${n} meses. Quanto você ganha só de juros?`, data: `Dado: ${us}^${n} = ${fx(f)}`, unit: 'R$', ans: r2(M - C), tol: 0.5,
+       steps: [`Montante: ${nf(C)} × ${fx(f)} = ${nf(M)}.`, `Juros = ${nf(M)} − ${nf(C)} = <em>${nf(r2(M - C))}</em>.`], tip: 'Juros = montante − capital aplicado.'}; }
+  ],
+  [
+   () => { const C = pick([2000, 3000, 5000]), ic = pick([0.9, 1, 1.1]), fc = Math.pow(1 + ic / 100, 12), fp = Math.pow(1.006, 12), ans = r2(C * (fc - fp));
+     return {q: `Suponha que a poupança renda 0,6% ao mês e um CDB renda ${nz(ic)}% ao mês. Aplicando ${BRL(C)} por 12 meses, quanto o CDB rende a mais?`, data: `Dados: ${fx(1 + ic / 100, 3)}^12 = ${fx(fc)} e 1,006^12 = ${fx(fp)}`, unit: 'R$', ans, tol: 0.5,
+       steps: [`CDB: ${nf(C)} × ${fx(fc)} = ${nf(r2(C * fc))}. Poupança: ${nf(C)} × ${fx(fp)} = ${nf(r2(C * fp))}.`, `Diferença: <em>${nf(ans)}</em>.`], tip: 'Compare sempre pelo mesmo prazo e pelo mesmo capital inicial. Os números do enunciado são hipotéticos.'}; },
+   () => { const i = pick([1.0, 1.2, 1.5]), j = pick([0.4, 0.5, 0.6]), r = ((1 + i / 100) / (1 + j / 100) - 1) * 100;
+     return {q: `Sua aplicação rende ${nz(i)}% ao mês e a inflação é de ${nz(j)}% ao mês. Qual é o rendimento real, em % ao mês?`, data: 'Taxa real = (1 + rendimento) ÷ (1 + inflação) − 1', unit: '% a.m.', ans: Math.round(r * 10000) / 10000, tol: 0.02,
+       steps: [`(1 + ${nz(i / 100)}) ÷ (1 + ${nz(j / 100)}) = ${fx(1 + i / 100, 3)} ÷ ${fx(1 + j / 100, 3)} = ${fx((1 + i / 100) / (1 + j / 100))}.`, `Taxa real = ${fx((1 + i / 100) / (1 + j / 100) - 1)} = <em>${fx(r, 4)}% ao mês</em>.`], tip: 'Rendimento real é o que sobra depois da inflação. Quase igual a i − j, mas não exatamente.'}; }
+  ],
+  [
+   () => { const P = pick([200, 300, 400]), ip = pick([0.8, 1]), n = pick([12, 24]), i = ip / 100, f = Math.pow(1 + i, n), M = r2(P * (f - 1) / i);
+     return {q: `Você aplica ${BRL(P)} por mês (no fim de cada mês) a ${nz(ip)}% ao mês durante ${n} meses. Qual é o montante final?`, data: `Dado: ${fx(1 + i, 3)}^${n} = ${fx(f)}. M = P · [(1+i)^n − 1] ÷ i`, unit: 'R$', ans: M, tol: 0.5,
+       steps: [`M = ${nf(P)} · [${fx(f)} − 1] ÷ ${fx(i, 3)} = ${nf(P)} × ${fx((f - 1) / i, 4)} = <em>${nf(M)}</em>.`, `Depositado: ${nf(P * n)}. Juros: ${nf(r2(M - P * n))}.`], tip: 'É a soma de uma PG: o primeiro depósito rende por n−1 meses e o último não rende nada.'}; },
+   () => { const meta = pick([6000, 12000, 20000]), n = pick([12, 24]), i = 0.01, f = Math.pow(1 + i, n), P = r2(meta * i / (f - 1));
+     return {q: `Você quer juntar ${BRL(meta)} em ${n} meses, aplicando todo mês (no fim do mês) a 1% ao mês. Quanto precisa aplicar por mês?`, data: `Dado: 1,010^${n} = ${fx(f)}. M = P · [(1+i)^n − 1] ÷ i`, unit: 'R$', ans: P, tol: 0.5,
+       steps: [`Isolando P: P = M × i ÷ [(1+i)^n − 1].`, `P = ${nf(meta)} × 0,01 ÷ (${fx(f)} − 1) = ${nf(meta * i)} ÷ ${fx(f - 1)} = <em>${nf(P)}</em>.`], tip: 'Para uma meta, comece a conta de trás para frente: ache quanto guardar por mês.'}; }
+  ]
+ ],
+
+ /* FASE 5 - Primeiro emprego (salário vem da profissão escolhida) */
+ [
+  [
+   () => { const S = offer(), v = r2(S * 0.08);
+     return {q: `Você foi contratado como profissional de ${profN()} (CLT). Seu salário bruto é de ${BRL(S)}. O empregador deposita 8% do salário bruto por mês no seu FGTS. Quanto é esse depósito mensal?`, unit: 'R$', ans: v, tol: 0.5,
+       steps: [`8% de ${nf(S)} = ${nf(S)} × 0,08 = <em>${nf(v)}</em>.`], tip: 'O FGTS é pago pelo empregador, além do salário. Ele não é descontado do seu bruto.'}; },
+   () => { const S = offer(), t = r2(S / 3), v = r2(S + t);
+     return {q: `Como ${profN()}, seu salário bruto é de ${BRL(S)}. Nas férias, você recebe o salário mais um terço constitucional. Qual é o valor bruto recebido pelas férias?`, unit: 'R$', ans: v, tol: 0.5,
+       steps: [`Um terço do salário: ${nf(S)} ÷ 3 = ${nf(t)}.`, `Férias = ${nf(S)} + ${nf(t)} = <em>${nf(v)}</em>.`], tip: `Atalho: salário × 4/3 = ${nf(S)} × 1,3333 = ${nf(v)}.`}; }
+  ],
+  [
+   () => { const S = offer(), v = sumR(inssParts(S));
+     return {q: `Em ${profN()}, seu salário bruto é de ${BRL(S)}. Qual é o desconto de INSS, pela tabela de 2026?`, data: DATA_INSS, unit: 'R$', ans: v, tol: 0.5,
+       steps: inssSteps(S), tip: 'O INSS é progressivo: a alíquota maior só vale para a parte do salário que passou da faixa. Existe um teto de contribuição. Diferenças de centavos são normais.'}; },
+   () => { const S = offer(), I = sumR(inssParts(S)), v = r2(S - I);
+     return {q: `Em ${profN()}, seu salário bruto é de ${BRL(S)}. Ignore o imposto de renda nesta questão. Quanto sobra de salário depois de descontar só o INSS de 2026?`, data: DATA_INSS, unit: 'R$', ans: v, tol: 0.5,
+       steps: [...inssSteps(S), `Sobra = ${nf(S)} − ${nf(I)} = <em>${nf(v)}</em>.`], tip: 'Líquido = bruto − descontos. Na vida real o IR também pode entrar, e isso é a próxima questão difícil.'}; }
+  ],
+  [
+   () => { const S = offer(), c = calcNet(S);
+     return {q: `Em ${profN()}, seu salário bruto é de ${BRL(S)}, sem dependentes. Quanto de imposto de renda é retido por mês em 2026?`, data: DATA_INSS + '<br>' + DATA_IR, unit: 'R$', ans: c.ir, tol: 1,
+       steps: [...inssSteps(S), ...irSteps(S, c)], tip: 'Escolha sempre a dedução mais vantajosa (a maior). Abaixo de R$ 5.000 o IR de 2026 fica zerado; acima de R$ 7.350 não há redução.'}; },
+   () => { const S = offer(), c = calcNet(S);
+     return {q: `Em ${profN()}, seu salário bruto é de ${BRL(S)}, sem dependentes. Qual é o seu salário líquido em 2026, descontando INSS e imposto de renda?`, data: DATA_INSS + '<br>' + DATA_IR, unit: 'R$', ans: c.net, tol: 1,
+       steps: [...inssSteps(S), ...irSteps(S, c), `Líquido = ${nf(S)} − ${nf(c.inss)} − ${nf(c.ir)} = <em>${nf(c.net)}</em>.`],
+       tip: 'Líquido = bruto − INSS − IR. O FGTS não entra: ele é um depósito do empregador a seu favor.'}; }
+  ]
+ ]
+];
+
+const PHASES = [
+ {name: 'Orçamento', sub: 'Anote tudo', ctx: 'Anote o que entra e o que sai. A regra de ouro: nunca gastar mais do que ganha.'},
+ {name: 'Cartão e dívidas', sub: 'Cuidado com o rotativo', ctx: 'Anote cada compra no cartão. Fatura, rotativo e juros que se acumulam.'},
+ {name: 'Compras e parcelas', sub: 'Notebook, celular, moto', ctx: 'À vista ou parcelado? Quanto custa de verdade?'},
+ {name: 'Investir', sub: 'Fazer o dinheiro render', ctx: 'Juros compostos a seu favor e metas para o futuro.'},
+ {name: 'Primeiro emprego', sub: 'Do bruto ao líquido', ctx: 'Escolha sua profissão e descubra para onde vai o seu salário: INSS, imposto de renda, FGTS e férias. Valores de 2026.'}
+];
+const LEVELS = ['Calouro', 'Veterano', 'Formando'];
+const CARDS = [
+ {n: 1, t: 'O notebook quebrou e precisou de conserto', v: -600},
+ {n: 2, t: 'Bolsa de monitoria extra', v: 300},
+ {n: 3, t: 'Passagem de ônibus ficou mais cara', v: -80},
+ {n: 4, t: 'Show com os amigos', v: -180},
+ {n: 5, t: 'Freela de fim de semana', v: 400},
+ {n: 6, t: 'Material de uma disciplina', v: -150},
+ {n: 7, t: 'Auxílio estudantil extra', v: 500},
+ {n: 8, t: 'Reajuste do aluguel da república', v: -90}
+];
+const MAXPTS = 60;
+
+function parseNum(s) {
+  if (typeof s !== 'string') return NaN;
+  let t = s.trim().replace(/\s|R\$|%/g, '');
+  if (!t) return NaN;
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  return Number(t);
+}
+function check(q, input) { const v = parseNum(input); if (Number.isNaN(v)) return null; return Math.abs(v - q.ans) <= q.tol; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mkMission(ph, lv) { return GEN[ph][lv].map(g => Object.assign({lv}, g())); }
+const ansText = q => q.unit === 'R$' ? BRL(q.ans) : `${nz(q.ans)} ${q.unit}`;
+
+/* ---------- estado ---------- */
+let S;
+function newGame() {
+  S = {screen: 'home', saldo: 800, prog: PHASES.map(() => [null, null, null]), prof: null, tut: 0, tutFrom: 'home', log: [{t: 'Saldo inicial', v: 800, s: 800}], cardDone: PHASES.map(() => false), cards: shuffle(CARDS).slice(0, PHASES.length),
+       ph: 0, lv: 0, qi: 0, items: [], hits: 0, pts: 0, last: null, drawn: null};
+}
+newGame();
+let TUT_SEEN = false;
+try { if (localStorage.getItem('tutSeen')) TUT_SEEN = true; } catch (e) {}
+const total = () => S.prog.flat().reduce((a, m) => a + (m ? m.pts : 0), 0);
+const doneCount = () => S.prog.flat().filter(Boolean).length;
+const passed = m => !!m && m.hits >= 1;
+const unlocked = (ph, lv) => lv === 0 ? (ph === 0 || passed(S.prog[ph - 1][2])) : passed(S.prog[ph][lv - 1]);
+const LVL = ['f', 'm', 'd'], LVLN = ['FÁCIL', 'MÉDIO', 'DIFÍCIL'];
+const medalOf = h => h === 2 ? ['ouro', 'Ouro'] : h === 1 ? ['prata', 'Prata'] : ['bronze', 'Bronze'];
+
+/* ---------- telas ---------- */
+const app = document.getElementById('app');
+const el = h => { app.innerHTML = h; window.scrollTo(0, 0); const f = app.querySelector('[data-focus]'); if (f) f.focus({preventScroll: true}); };
+const hud = () => `<div class="hud"><div><small>Fases</small><b>${S.prog.filter(p => passed(p[2])).length} de ${PHASES.length}</b></div><div><small>Saldo</small><b>${BRL(S.saldo)}</b></div><div><small>Pontos</small><b>${total()} de ${MAXPTS}</b></div></div>`;
+
+/* ---------- tutorial ---------- */
+const TUT = [
+  {t: 'Seu objetivo', b: 'Passar por 5 fases da vida financeira: orçamento, cartão, compras, investimentos e primeiro emprego. Cada fase tem 3 níveis e cada nível tem 2 desafios de matemática.',
+   x: '<table><tr><td>Fácil</td><td>1 ponto por acerto</td></tr><tr><td>Médio</td><td>2 pontos por acerto</td></tr><tr><td>Difícil</td><td>3 pontos por acerto</td></tr></table>'},
+  {t: 'Como responder', b: 'Leia a pergunta, olhe os dados e as tabelas na tela e digite só o número. Pode usar calculadora e papel.',
+   x: '<p class="data">Aceito: <b>2809,86</b> ou <b>2.809,86</b>. Use vírgula para os centavos. Não escreva R$ nem %. Diferenças de centavos entram na tolerância.</p>'},
+  {t: 'Errou? Aprenda', b: 'Depois de cada resposta aparece o passo a passo e o macete. Leia sempre, mesmo quando acertar: é aí que está o aprendizado.',
+   x: '<p class="data">Se jogar o mesmo nível de novo, os números mudam. Vale a sua melhor pontuação de cada nível.</p>'},
+  {t: 'Subir e voltar de nível', b: 'Acertando pelo menos 1 desafio, você libera o próximo nível. Você pode repetir um nível ou voltar a um anterior sempre que quiser, no resultado ou pelo mapa.',
+   x: '<p class="data">Medalhas: <b>Ouro</b> com 2 acertos, <b>Prata</b> com 1, <b>Bronze</b> com 0. Só prata ou ouro liberam o próximo nível.</p>'},
+  {t: 'Imprevisto e extrato', b: 'Ao fechar o nível Difícil de uma fase, você sorteia uma carta de imprevisto que mexe no seu saldo. Você começa com R$ 800,00.',
+   x: '<p class="data">Tudo fica registrado em <b>Meu extrato</b>, no mapa. Anote e confira seu saldo: quem anota, controla.</p>'},
+  {t: 'Regra de ouro', b: 'Nunca gaste mais do que ganha. Nas Fases 1 e 2 você treina a anotar cada entrada e cada saída, e a ler a fatura do cartão antes de pagar.',
+   x: '<p class="data">Na Fase 5 você escolhe uma profissão e descobre quanto sobra do salário bruto depois de INSS e imposto de renda (valores de 2026).</p>'}
+];
+function tut() {
+  const i = S.tut, T = TUT[i], last = i === TUT.length - 1;
+  el(`<div class="lvl"><h3>Como jogar · ${i + 1} de ${TUT.length}</h3><span class="chip f">${i + 1}/${TUT.length}</span></div>
+  <div class="card" style="border-color:var(--gold)"><h2 style="margin:0 0 8px">${T.t}</h2><p>${T.b}</p>${T.x}</div>
+  <p class="data" aria-hidden="true" style="text-align:center">${TUT.map((_, k) => k === i ? '●' : '○').join(' ')}</p>
+  <button class="primary" id="tn" data-focus>${last ? 'Começar a jogar' : 'Próximo'}</button>
+  ${i > 0 ? '<button class="secondary" id="tp" style="margin-top:10px">← Anterior</button>' : ''}
+  ${last ? '' : '<button class="secondary" id="ts" style="margin-top:10px">Pular tutorial</button>'}`);
+  const done = () => { TUT_SEEN = true; try { localStorage.setItem('tutSeen', '1'); } catch (e) {} S.screen = S.tutFrom === 'home' ? 'map' : S.tutFrom; render(); };
+  document.getElementById('tn').onclick = () => { if (last) done(); else { S.tut++; render(); } };
+  if (document.getElementById('tp')) document.getElementById('tp').onclick = () => { S.tut--; render(); };
+  if (document.getElementById('ts')) document.getElementById('ts').onclick = done;
+}
+function openTut(from) { S.tutFrom = from; S.tut = 0; S.screen = 'tut'; render(); }
+
+function home() {
+  el(`<div class="hero"><div class="coin" aria-hidden="true">R$</div><span class="tag">Bizuu do LEDÚ</span>
+    <h1>Simulador da Vida Adulta</h1>
+    <p class="mute">Estágio, república, cartão e primeiro investimento. Passe por 5 fases, 3 níveis em cada uma, e descubra como o dinheiro realmente funciona.</p></div>
+  <div class="card"><h3>Você começa com</h3>
+    <table><tr><td>Bolsa de estágio por mês</td><td>R$ 1.800,00</td></tr><tr><td>Despesas fixas por mês</td><td>R$ 1.350,00</td></tr><tr><td>Sobra por mês</td><td>R$ 450,00</td></tr><tr class="total"><td>Saldo inicial</td><td>R$ 800,00</td></tr></table></div>
+  <div class="card" style="border-color:var(--gold)"><h3>Regra de ouro</h3><p>Nunca gaste mais do que ganha.</p><p class="mute">Para cumprir, anote tudo: cada entrada e cada saída. O jogo tem um extrato que registra seu saldo a cada evento.</p></div>
+  <div class="card"><h3>Como funciona</h3><p class="mute">Cada nível tem 2 desafios com números novos a cada partida. Acertou? Você sobe de nível. Errou? Pode voltar a um nível anterior quando quiser. No fim de cada fase, uma carta de imprevisto mexe no saldo.</p></div>
+  <button class="primary" id="go" data-focus>Jogar sozinho</button>
+  <button class="secondary" id="how" style="margin-top:10px">Como jogar (tutorial rápido)</button>
+  <a class="portal" href="../#jogo">← Voltar ao Portal da Matemática</a>
+  <div class="card"><h3>Jogar em equipe na sala</h3><p class="mute">Em breve: o professor cria uma sala com código e as equipes jogam juntas, com placar ao vivo.</p><button class="secondary" disabled>Entrar com código</button></div>`);
+  document.getElementById('go').onclick = () => { if (TUT_SEEN) { S.screen = 'map'; render(); } else openTut('home'); };
+  document.getElementById('how').onclick = () => openTut('home');
+}
+
+function map() {
+  const all = doneCount() === PHASES.length * 3;
+  el(`${hud()}<div style="display:flex;gap:8px;margin-bottom:8px"><button class="secondary" id="ext" style="flex:1">Meu extrato (${S.log.length})</button><button class="secondary" id="how" style="flex:1">Como jogar</button></div><h2>Mapa das fases</h2>
+  ${PHASES.map((P, ph) => {
+    const open = unlocked(ph, 0);
+    return `<section class="phase ${open ? '' : 'locked'}" aria-label="Fase ${ph + 1}"><header><div><h3>Fase ${ph + 1} · ${P.sub}</h3><h2 style="font-size:19px">${P.name}</h2></div></header>
+      <p class="mute" style="font-size:14px">${P.ctx}</p>${ph === 4 && open ? `<button class="secondary" data-prof="1" style="margin-bottom:10px">${S.prof === null ? 'Escolher profissão' : 'Profissão: ' + PROFS[S.prof].n + ' · trocar'}</button>` : ''}
+      <div class="missions">${LEVELS.map((L, lv) => {
+        const pr = S.prog[ph][lv], ok = unlocked(ph, lv), md = pr ? medalOf(pr.hits) : null;
+        return `<button class="mis" data-ph="${ph}" data-lv="${lv}" ${ok ? '' : 'disabled'}><b>${L}</b><small>${LEVELS[lv] ? ['1 pt', '2 pts', '3 pts'][lv] + ' por acerto' : ''}</small>${md ? `<span class="medal ${md[0]}">${md[1]} · ${pr.pts} pts</span>` : `<small>${ok ? 'Jogar' : (lv === 0 ? 'Termine a fase anterior' : 'Acerte 1 no nível anterior')}</small>`}</button>`;
+      }).join('')}</div></section>`;
+  }).join('')}
+  ${all ? '<button class="primary" id="fin" data-focus>Ver resultado final</button>' : ''}
+  <button class="secondary" id="hback" style="margin-top:10px">← Voltar ao início</button>`);
+  document.getElementById('hback').onclick = () => { S.screen = 'home'; render(); };
+  app.querySelectorAll('.mis').forEach(b => b.onclick = () => { if (+b.dataset.ph === 4 && S.prof === null) { S.screen = 'prof'; render(); } else startMission(+b.dataset.ph, +b.dataset.lv); });
+  document.getElementById('ext').onclick = () => { S.screen = 'ext'; render(); };
+  document.getElementById('how').onclick = () => openTut('map');
+  app.querySelectorAll('[data-prof]').forEach(b => b.onclick = () => { S.screen = 'prof'; render(); });
+  if (all) document.getElementById('fin').onclick = () => { S.screen = 'end'; render(); };
+}
+function startMission(ph, lv) { if (ph === 4 && S.prof !== null) PROF_I = S.prof; S.ph = ph; S.lv = lv; S.qi = 0; S.hits = 0; S.pts = 0; S.last = null; S.items = mkMission(ph, lv); S.screen = 'q'; render(); }
+
+function question() {
+  const q = S.items[S.qi], done = S.last !== null, P = PHASES[S.ph];
+  const rs = done ? (S.last.ok ? `<div class="res ok"><b class="v">Correto! +${q.lv + 1} ${q.lv === 0 ? 'ponto' : 'pontos'}</b></div>`
+    : `<div class="res no"><b class="v">Não foi dessa vez.</b><p>Resposta certa: <b>${ansText(q)}</b></p></div>`) : '';
+  const expl = done ? `<div class="card"><h3>Passo a passo</h3>${q.steps.map(s => `<div class="step">${s}</div>`).join('')}<h3>Macete</h3><div class="step">${q.tip}</div></div>` : '';
+  el(`${hud()}
+  <div class="lvl"><h3>${P.name} · ${LEVELS[S.lv]} · ${S.qi + 1} de 2</h3><span class="chip ${LVL[q.lv]}">${LVLN[q.lv]} · ${q.lv + 1} pt</span></div>
+  <div class="card"><p class="q">${q.q}</p>${q.data ? `<div class="qd">${q.data}</div>` : ''}</div>
+  ${S.ph === 4 ? '<p class="data">Valores de 2026: INSS (Portaria Interministerial MPS/MF nº 13/2026), imposto de renda (Lei 15.270/2025) e salário mínimo de R$ 1.621,00 (Decreto 12.797/2025). Confira sempre as tabelas atualizadas antes de decidir na vida real.</p>' : ''}
+  ${done ? '' : `<form id="f" class="card" novalidate><label for="a">Sua resposta (em ${q.unit})</label>
+    <div class="row"><input id="a" inputmode="decimal" autocomplete="off" data-focus placeholder="0"><span class="unit">${q.unit}</span></div>
+    <p id="err" class="mute" role="alert"></p><button class="primary" type="submit">Conferir</button></form>`}
+  ${rs}${expl}${done ? `<button class="primary" id="next" data-focus>${S.qi < 1 ? 'Próximo desafio' : 'Ver resultado do nível'}</button>` : ''}
+  <button class="secondary" id="qback" style="margin-top:10px">← Voltar ao mapa</button>`);
+  document.getElementById('qback').onclick = () => { S.last = null; S.screen = 'map'; render(); };
+  if (!done) {
+    document.getElementById('f').onsubmit = e => {
+      e.preventDefault(); const ok = check(q, document.getElementById('a').value);
+      if (ok === null) { document.getElementById('err').textContent = 'Digite um número, por exemplo 2.240 ou 6,1.'; return; }
+      S.last = {ok}; if (ok) { S.hits++; S.pts += q.lv + 1; } render();
+    };
+  } else document.getElementById('next').onclick = () => { S.last = null; if (S.qi < 1) S.qi++; else S.screen = 'mres'; render(); };
+}
+
+function mres() {
+  const md = medalOf(S.hits), prev = S.prog[S.ph][S.lv];
+  if (!prev || S.pts > prev.pts) S.prog[S.ph][S.lv] = {pts: S.pts, hits: S.hits};
+  const maxHere = 2 * (S.lv + 1), lv = S.lv, up = lv < 2 && S.hits >= 1;
+  const msg = S.hits === 2 ? (lv < 2 ? `Você dominou este nível. Hora de subir para ${LEVELS[lv + 1]}.` : 'Você dominou o último nível desta fase.')
+            : S.hits === 1 ? (lv < 2 ? `Você liberou o nível ${LEVELS[lv + 1]}, mas pode treinar mais aqui antes de subir.` : 'Você passou pela fase. Dá para treinar mais para buscar o ouro.')
+            : (lv < 2 ? 'Para liberar o próximo nível, acerte pelo menos 1 desafio. Tente de novo ou volte um nível para reforçar.' : 'Tente de novo para passar pela fase.');
+  let btns = '';
+  if (up) btns += `<button class="primary" id="up" data-focus>Subir para o nível ${LEVELS[lv + 1]}</button>`;
+  if (lv === 2 && S.hits >= 1) btns += `<button class="primary" id="ok" data-focus>${S.cardDone[S.ph] ? 'Voltar ao mapa' : 'Continuar para o imprevisto'}</button>`;
+  btns += `<button class="${up || (lv === 2 && S.hits >= 1) ? 'secondary' : 'primary'}" id="again" ${up || (lv === 2 && S.hits >= 1) ? '' : 'data-focus'}>Jogar este nível de novo</button>`;
+  if (lv > 0) btns += `<button class="secondary" id="down">Voltar para o nível ${LEVELS[lv - 1]}</button>`;
+  btns += '<button class="secondary" id="map">Ir ao mapa</button>';
+  el(`${hud()}<div class="hero" style="padding-top:8px"><span class="medal ${md[0]}" style="font-size:13px">${md[1].toUpperCase()}</span>
+    <h1>${S.hits === 2 ? 'Nível dominado' : S.hits === 1 ? 'Quase lá' : 'Vale tentar de novo'}</h1></div>
+  <div class="card"><p>Você acertou <b>${S.hits} de 2</b> e ganhou <b>${S.pts} de ${maxHere} pontos</b> em ${PHASES[S.ph].name}, nível ${LEVELS[lv]}.</p>
+    <p>${msg}</p>${S.ph === 0 ? `<p class="data">${GOLD}</p>` : ''}<p class="mute">Jogar de novo traz números diferentes. Vale a melhor pontuação de cada nível.</p></div>${btns}`);
+  const $ = id => document.getElementById(id);
+  if ($('up')) $('up').onclick = () => startMission(S.ph, lv + 1);
+  $('again').onclick = () => startMission(S.ph, lv);
+  if ($('down')) $('down').onclick = () => startMission(S.ph, lv - 1);
+  $('map').onclick = () => { S.screen = 'map'; render(); };
+  if ($('ok')) $('ok').onclick = () => { if (!S.cardDone[S.ph]) { S.screen = 'card'; S.drawn = null; } else S.screen = 'map'; render(); };
+}
+
+function card() {
+  const c = S.drawn;
+  if (!c) {
+    el(`${hud()}<h3>Fim da fase ${S.ph + 1}</h3><h2>Hora do imprevisto</h2><p class="mute">Toda fase termina com um evento da vida real que mexe no seu saldo.</p><button class="primary" id="draw" data-focus>Sortear carta</button><button class="secondary" id="cback" style="margin-top:10px">← Voltar ao mapa</button>`);
+    document.getElementById('cback').onclick = () => { S.screen = 'map'; render(); };
+    document.getElementById('draw').onclick = () => { const k = S.cards[S.ph], before = S.saldo; S.saldo = r2(S.saldo + k.v); S.cardDone[S.ph] = true; S.log.push({t: k.t, v: k.v, s: S.saldo}); S.drawn = Object.assign({}, k, {before}); render(); };
+    return;
+  }
+  const sg = c.v >= 0 ? '+' : '−';
+  el(`${hud()}<div class="event"><div class="top"><span>EVENTO Nº ${c.n}</span><span>BIZUU DO LEDÚ</span></div><div class="body"><p><b>${c.t}</b></p><div class="fx ${c.v >= 0 ? 'pos' : 'neg'}">${sg} ${BRL(Math.abs(c.v))}</div></div></div>
+  <div class="card"><h3>Atualize o saldo</h3><p class="calc">${BRL(c.before)} ${sg} ${BRL(Math.abs(c.v))} = <b>${BRL(S.saldo)}</b></p><p class="mute">saldo novo = saldo anterior ± efeito da carta</p></div>
+  <button class="primary" id="nx" data-focus>Voltar ao mapa</button>`);
+  document.getElementById('nx').onclick = () => { S.drawn = null; S.screen = 'map'; render(); };
+}
+
+function end() {
+  const p = total(), pc = p / MAXPTS;
+  const title = pc >= 0.85 ? 'Mestre das finanças' : pc >= 0.6 ? 'Pronto para a vida adulta' : pc >= 0.35 ? 'No caminho certo' : 'Ainda dá tempo de aprender';
+  el(`<div class="hero"><span class="tag">Resultado final</span><h1>${title}</h1></div>
+  <div class="grid2"><div class="card"><h3>Pontos</h3><div class="big">${p}</div><p class="mute">de ${MAXPTS} possíveis</p></div>
+  <div class="card"><h3>Saldo final</h3><p style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">${BRL(S.saldo)}</p><p class="mute">começou com R$ 800,00</p></div></div>
+  <div class="card"><h3>Desempenho por fase</h3><table>${PHASES.map((P, ph) => `<tr><td>${P.name}</td><td>${S.prog[ph].reduce((a, m) => a + m.pts, 0)} de 12</td></tr>`).join('')}</table></div>
+  <div class="card" style="border-color:var(--gold)"><h3>Regra de ouro</h3><p>${S.saldo >= 0 ? 'Você terminou com saldo positivo: gastou menos do que ganhou.' : 'Você terminou no vermelho: gastou mais do que ganhou. Na vida real, o caderno de gastos teria avisado antes.'}</p></div>
+  <button class="primary" id="again" data-focus>Jogar de novo</button><button class="secondary" id="eback" style="margin-top:10px">← Voltar ao mapa</button>`);
+  document.getElementById('again').onclick = () => { newGame(); S.screen = 'map'; render(); };
+  document.getElementById('eback').onclick = () => { S.screen = 'map'; render(); };
+}
+
+
+function prof() {
+  const sel = S.prof, P = sel === null ? null : PROFS[sel], c = P ? calcNet(P.s) : null;
+  const slip = P ? (() => { const fg = r2(P.s * 0.08), n = c.net;
+    return `<div class="card"><h3>Seu contracheque como ${P.n}</h3>
+    <table><tr><td>Salário bruto</td><td>${BRL(P.s)}</td></tr><tr><td>INSS</td><td>− ${BRL(c.inss)}</td></tr><tr><td>Imposto de renda</td><td>− ${BRL(c.ir)}</td></tr>
+    <tr class="total"><td>Salário líquido</td><td>${BRL(c.net)}</td></tr><tr><td>FGTS depositado pelo empregador</td><td>${BRL(fg)}</td></tr></table>
+    <p class="data">Descontos: ${nz(r2((c.inss + c.ir) / P.s * 100))}% do bruto. Regra 50/30/20 sobre o líquido: ${BRL(r2(n * 0.5))} em necessidades, ${BRL(r2(n * 0.3))} em desejos e ${BRL(r2(n * 0.2))} para poupar.</p>
+    <p class="data">Fonte do salário: ${P.f === 'Semesp' ? 'média de salário inicial, CLT 40h, Mapa do Ensino Superior (Semesp)' : 'piso nacional da enfermagem (Lei 14.434/2022)'}. É média nacional de recém-formados: varia por cidade, empresa e experiência. Sem dependentes.</p></div>`; })() : '';
+  el(`${hud()}<h2>Escolha sua profissão</h2><p class="mute">As questões da fase 5 usam o salário inicial médio da carreira que você escolher. Você pode trocar quando quiser.</p>
+  <div class="missions" style="grid-template-columns:1fr 1fr">${PROFS.map((x, i) => `<button class="mis" data-i="${i}" style="${sel === i ? 'border-color:var(--gold)' : ''}"><b>${x.n}</b><small>${BRL(x.s)} bruto</small></button>`).join('')}</div>
+  ${slip}${P ? '<button class="primary" id="go5" data-focus>Começar a fase 5</button>' : ''}<button class="secondary" id="back">Voltar ao mapa</button>`);
+  app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { S.prof = +b.dataset.i; PROF_I = S.prof; render(); });
+  if (P) document.getElementById('go5').onclick = () => { S.screen = 'map'; render(); };
+  document.getElementById('back').onclick = () => { S.screen = 'map'; render(); };
+}
+
+function ext() {
+  const neg = S.saldo < 0, ent = S.log.filter(x => x.v > 0 && x.t !== 'Saldo inicial').reduce((a, x) => a + x.v, 0), sai = S.log.filter(x => x.v < 0).reduce((a, x) => a - x.v, 0);
+  el(`${hud()}<h2>Meu extrato</h2><p class="mute">Todo lançamento do jogo fica anotado aqui. Quem anota, controla.</p>
+  <div class="card"><table>${S.log.map(x => `<tr><td>${x.t}</td><td style="text-align:right;color:${x.t === 'Saldo inicial' ? 'var(--ink)' : x.v >= 0 ? '#5DD39E' : '#FF8A8A'}">${x.t === 'Saldo inicial' ? '' : (x.v >= 0 ? '+ ' : '− ') + BRL(Math.abs(x.v))}</td><td style="text-align:right">${BRL(x.s)}</td></tr>`).join('')}
+  <tr class="total"><td>Saldo atual</td><td></td><td style="text-align:right">${BRL(S.saldo)}</td></tr></table></div>
+  <div class="card"><h3>Regra de ouro</h3><p>Entradas dos eventos: <b>${BRL(ent)}</b>. Saídas dos eventos: <b>${BRL(sai)}</b>.</p>
+  <p>${neg ? 'Seu saldo está negativo: você gastou mais do que ganhou. Revise o caderno e corte antes que vire dívida com juros.' : 'Saldo positivo: você está gastando menos do que ganha. Continue anotando.'}</p></div>
+  <button class="primary" id="back" data-focus>Voltar ao mapa</button>`);
+  document.getElementById('back').onclick = () => { S.screen = 'map'; render(); };
+}
+
+/* botão "voltar" do celular/navegador: volta para a tela anterior do jogo em vez de sair */
+let armed = false;
+const PARENT = {map: 'home', q: 'map', mres: 'map', card: 'map', end: 'map', prof: 'map', ext: 'map', tut: 'map'};
+function syncHistory() {
+  try {
+    if (S.screen !== 'home' && !armed) { history.pushState({g: 1}, ''); armed = true; }
+    else if (S.screen === 'home' && armed) { armed = false; history.back(); }
+  } catch (e) {}
+}
+try { window.addEventListener('popstate', () => { armed = false; if (S.screen !== 'home') { S.last = null; S.screen = S.screen === 'tut' ? (S.tutFrom || 'home') : (PARENT[S.screen] || 'map'); render(); } }); } catch (e) {}
+function render() { ({home, map, q: question, mres, card, end, prof, ext, tut})[S.screen](); syncHistory(); }
+render();
+
+try { if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js')); } catch (e) {}
+</script></body></html>
