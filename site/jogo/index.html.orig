@@ -71,6 +71,10 @@ input{font-family:inherit;font-size:22px;font-weight:700;padding:12px 14px;borde
 .event .top{background:var(--gold);color:var(--navy);font-weight:800;font-size:13px;letter-spacing:.08em;padding:10px 14px;display:flex;justify-content:space-between}
 .event .body{padding:18px 14px;display:flex;flex-direction:column;gap:8px}
 .event .fx{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.aula{background:var(--navy);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.aula summary{cursor:pointer;font-weight:700;color:var(--gold);min-height:32px}
+.aula table{margin:8px 0;font-size:14px}
+.aula td{padding:4px 6px;vertical-align:top}
 .bar{height:12px;border-radius:99px;background:var(--navy);border:1px solid var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .fx.pos{color:var(--ok)} .fx.neg{color:var(--bad)}
@@ -197,6 +201,7 @@ let PROF_I = 0;
 const offer = () => Math.round(PROFS[PROF_I].s * pick([0.9, 1, 1.1, 1.2]) / 10) * 10;
 const profN = () => PROFS[PROF_I].n;
 
+const IRT = 'Tabela de IR do CDB: até 180 dias 22,5% · 181 a 360 dias 20% · 361 a 720 dias 17,5% · acima de 720 dias 15%';
 const GEN = [
  /* FASE 1 - Orçamento */
  [
@@ -392,6 +397,34 @@ const GEN = [
        steps: [`Apostas perdidas: ${Array.from({length: k}, (_, i) => nf(a * Math.pow(2, i))).join(', ')}.`, `S = ${nf(a)} × (2^${k} − 1) ÷ (2 − 1) = ${nf(a)} × ${Math.pow(2, k) - 1} = <em>${nf(v)}</em>.`],
        tip: `A próxima aposta teria de ser ${BRL(nx)}, mais que o dobro de tudo que já foi perdido. Não existe estratégia que vença a matemática: a conta acaba antes do azar.`}; }
   ]
+ ],
+
+ /* FASE 7 - Poupança x CDB */
+ [
+  [
+   () => { const P = pick([1000, 2000, 3000, 5000]), n = pick([6, 12]), f = Math.pow(1.005, n), M = r2(P * f);
+     return {q: `A poupança rende 0,5% ao mês (regra válida com a Selic acima de 8,5% ao ano, considerando a TR perto de zero) e não tem imposto de renda. Se você deixar ${BRL(P)} por ${n} meses, quanto terá?`, data: `Dado: 1,005^${n} = ${fx(f)}. M = C · (1+i)^n`, unit: 'R$', ans: M, tol: 0.5,
+       steps: [`M = ${nf(P)} × 1,005^${n}.`, `M = ${nf(P)} × ${fx(f)} = <em>${nf(M)}</em>.`, `Rendimento: ${nf(M)} − ${nf(P)} = ${nf(r2(M - P))}. Sem IR, o valor é todo seu.`], tip: 'A poupança é simples e isenta de IR, mas rende pouco: costuma perder para a inflação e para o CDB.'}; },
+   () => { const [d, al] = pick([[150, 22.5], [300, 20], [500, 17.5], [800, 15]]), R = pick([200, 400, 600, 800, 1200, 1500]), ir = r2(R * al / 100);
+     return {q: `Seu CDB rendeu ${BRL(R)} de lucro bruto e você resgatou depois de ${d} dias. Quanto de imposto de renda foi retido?`, data: 'Tabela de IR do CDB: até 180 dias 22,5% · 181 a 360 dias 20% · 361 a 720 dias 17,5% · acima de 720 dias 15%', unit: 'R$', ans: ir, tol: 0.5,
+       steps: [`${d} dias fica na faixa de ${nz(al)}%.`, `IR = ${nf(R)} × ${nz(al)}% = <em>${nf(ir)}</em>.`, `Lucro líquido: ${nf(R)} − ${nf(ir)} = ${nf(r2(R - ir))}.`], tip: 'O IR do CDB é regressivo: quanto mais tempo o dinheiro fica aplicado, menor a alíquota. O imposto incide só sobre o lucro, nunca sobre o valor aplicado.'}; }
+  ],
+  [
+   () => { const P = pick([1000, 2000, 5000, 10000]), i = pick([10, 11, 12, 13]), t = pick([1, 2]), f = Math.pow(1 + i / 100, t), bruto = r2(P * (f - 1)), al = t === 1 ? 17.5 : 15, ir = r2(bruto * al / 100), liq = r2(P + bruto - ir);
+     return {q: `Um CDB prefixado paga ${i}% ao ano. Você aplica ${BRL(P)} por ${t === 1 ? '1 ano (365 dias)' : '2 anos (730 dias)'} e resgata no vencimento. Quanto recebe, já descontado o imposto de renda?`, data: `Dado: ${dec(i)}^${t} = ${fx(f)}.<br>${IRT}`, unit: 'R$', ans: liq, tol: 0.5,
+       steps: [`Valor bruto: ${nf(P)} × ${fx(f)} = ${nf(r2(P * f))}. Lucro bruto: ${nf(bruto)}.`, `${t === 1 ? '365 dias' : '730 dias'} → alíquota de ${nz(al)}%. IR = ${nf(bruto)} × ${nz(al)}% = ${nf(ir)}.`, `Recebe: ${nf(P)} + ${nf(bruto)} − ${nf(ir)} = <em>${nf(liq)}</em>.`], tip: 'Compare sempre o rendimento líquido, depois do imposto. O bruto engana.'}; },
+   () => { const P = pick([2000, 5000, 10000]), i = pick([11, 12, 13, 14]), f = Math.pow(1.005, 12), poup = r2(P * f), bruto = r2(P * i / 100), liq = r2(P + bruto - r2(bruto * 0.175)), dif = r2(liq - poup);
+     return {q: `Você tem ${BRL(P)} e vai deixar 1 ano (365 dias) parado. Na poupança (0,5% ao mês, sem IR) ou em um CDB prefixado de ${i}% ao ano (com IR). Quanto o CDB rende a mais que a poupança, já líquido?`, data: `Dado: 1,005^12 = ${fx(f)}.<br>${IRT}`, unit: 'R$', ans: dif, tol: 0.5,
+       steps: [`Poupança: ${nf(P)} × ${fx(f)} = ${nf(poup)}.`, `CDB: lucro bruto ${nf(bruto)}. 365 dias → IR de 17,5% = ${nf(r2(bruto * 0.175))}. Líquido: ${nf(P)} + ${nf(bruto)} − ${nf(r2(bruto * 0.175))} = ${nf(liq)}.`, `Diferença: ${nf(liq)} − ${nf(poup)} = <em>${nf(dif)}</em>.`], tip: 'Mesmo pagando imposto, o CDB costuma render bem mais que a poupança. Mas a poupança tem liquidez imediata, e o CDB pode ter prazo: decida pelo objetivo.'}; }
+  ],
+  [
+   () => { const nom = pick([6.17, 9.08, 9.9, 10.73, 11.55]), inf = pick([4, 4.5, 5, 5.5]), v = r2(((1 + nom / 100) / (1 + inf / 100) - 1) * 100);
+     return {q: `Um investimento rendeu ${nz(nom)}% em 12 meses, já líquido de impostos. A inflação no mesmo período foi de ${nz(inf)}%. Qual foi o rendimento real (acima da inflação), em %?`, data: 'Rendimento real = (1 + taxa nominal) ÷ (1 + inflação) − 1', unit: '%', ans: v, tol: 0.05,
+       steps: [`Fator nominal: 1 + ${nz(nom)}% = ${fx(1 + nom / 100, 4)}. Fator da inflação: 1 + ${nz(inf)}% = ${fx(1 + inf / 100, 4)}.`, `Real = ${fx(1 + nom / 100, 4)} ÷ ${fx(1 + inf / 100, 4)} − 1 = ${fx((1 + nom / 100) / (1 + inf / 100), 4)} − 1 = <em>${nz(v)}%</em>.`], tip: 'Rendimento real não é "nominal menos inflação": é uma divisão. É ele que mostra se o seu poder de compra cresceu. A poupança (6,17% ao ano) costuma ficar perto de zero.'}; },
+   () => { const V = pick([300000, 480000, 520000, 700000]), k = Math.ceil(V / 250000);
+     return {q: `Você herdou ${BRL(V)} e quer aplicar tudo em CDBs. O FGC protege até R$ 250.000,00 por CPF em cada instituição financeira. No mínimo, em quantas instituições diferentes você deve dividir o dinheiro para ter tudo protegido?`, data: 'Número de instituições = valor total ÷ limite do FGC, arredondado para cima', unit: 'instituições', ans: k, tol: 0.01,
+       steps: [`${nf(V)} ÷ 250.000 = ${nz(V / 250000)}.`, `Arredondando para cima: <em>${k} instituições</em>.`], tip: 'CDB tem risco de crédito: o banco pode quebrar. O FGC cobre até R$ 250 mil por CPF e por instituição, então dividir o dinheiro é uma decisão assertiva. Desconfie de taxas muito acima do mercado: o retorno extra quase sempre vem de mais risco.'}; }
+  ]
  ]
 ];
 
@@ -401,7 +434,8 @@ const PHASES = [
  {name: 'Compras e parcelas', sub: 'Notebook, celular, moto', ctx: 'À vista ou parcelado? Quanto custa de verdade?'},
  {name: 'Investir', sub: 'Fazer o dinheiro render', ctx: 'Juros compostos a seu favor e metas para o futuro.'},
  {name: 'Primeiro emprego', sub: 'Do bruto ao líquido', ctx: 'Escolha sua profissão e descubra para onde vai o seu salário: INSS, imposto de renda, FGTS e férias. Valores de 2026.'},
- {name: 'Armadilhas financeiras', sub: 'Bets, golpes e pirâmides', ctx: 'Apostas, "lucro garantido" e pirâmides: use a matemática para não cair em armadilhas.'}
+ {name: 'Armadilhas financeiras', sub: 'Bets, golpes e pirâmides', ctx: 'Apostas, "lucro garantido" e pirâmides: use a matemática para não cair em armadilhas.'},
+ {name: 'Poupança x CDB', sub: 'Taxas, riscos e decisões', ctx: 'Qual rende mais? Quanto fica depois do imposto? Qual o risco? Aprenda a escolher onde guardar o seu dinheiro.'}
 ];
 const LEVELS = ['Calouro', 'Veterano', 'Formando'];
 const CARDS = [
@@ -414,7 +448,7 @@ const CARDS = [
  {n: 7, t: 'Auxílio estudantil extra', v: 500},
  {n: 8, t: 'Reajuste do aluguel da república', v: -90}
 ];
-const MAXPTS = 72;
+const MAXPTS = 84;
 const SOBRA = 450, DESP = 1350, META = 3 * DESP;
 const goalCard = () => {
   const pc = Math.max(0, Math.min(100, Math.round(S.saldo / META * 100))), falta = r2(META - S.saldo), meses = Math.ceil(falta / SOBRA);
@@ -458,7 +492,7 @@ const hud = () => `<div class="hud"><div><small>Fases</small><b>${S.prog.filter(
 
 /* ---------- tutorial ---------- */
 const TUT = [
-  {t: 'Seu objetivo', b: 'Passar por 6 fases da vida financeira: orçamento, cartão, compras, investimentos, primeiro emprego e armadilhas financeiras. Cada fase tem 3 níveis e cada nível tem 2 desafios de matemática.',
+  {t: 'Seu objetivo', b: 'Passar por 7 fases da vida financeira: orçamento, cartão, compras, investimentos, primeiro emprego, armadilhas e poupança x CDB. Cada fase tem 3 níveis e cada nível tem 2 desafios de matemática.',
    x: '<table><tr><td>Fácil</td><td>1 ponto por acerto</td></tr><tr><td>Médio</td><td>2 pontos por acerto</td></tr><tr><td>Difícil</td><td>3 pontos por acerto</td></tr></table>'},
   {t: 'Como responder', b: 'Leia a pergunta, olhe os dados e as tabelas na tela e digite só o número. Pode usar calculadora e papel.',
    x: '<p class="data">Aceito: <b>2809,86</b> ou <b>2.809,86</b>. Use vírgula para os centavos. Não escreva R$ nem %. Diferenças de centavos entram na tolerância.</p>'},
@@ -489,7 +523,7 @@ function openTut(from) { S.tutFrom = from; S.tut = 0; S.screen = 'tut'; render()
 function home() {
   el(`<div class="hero"><div class="coin" aria-hidden="true">R$</div><span class="tag">Bizuu do LEDÚ</span>
     <h1>Simulador da Vida Adulta</h1>
-    <p class="mute">Estágio, república, cartão e primeiro investimento. Passe por 6 fases, 3 níveis em cada uma, e descubra como o dinheiro realmente funciona.</p></div>
+    <p class="mute">Estágio, república, cartão e primeiro investimento. Passe por 7 fases, 3 níveis em cada uma, e descubra como o dinheiro realmente funciona.</p></div>
   <div class="card"><h3>Você começa com</h3>
     <table><tr><td>Bolsa de estágio por mês</td><td>R$ 1.800,00</td></tr><tr><td>Despesas fixas por mês</td><td>R$ 1.350,00</td></tr><tr><td>Sobra por mês</td><td>R$ 450,00</td></tr><tr class="total"><td>Saldo inicial</td><td>R$ 800,00</td></tr></table></div>
   ${goalCard()}
@@ -509,7 +543,7 @@ function map() {
   ${PHASES.map((P, ph) => {
     const open = unlocked(ph, 0);
     return `<section class="phase ${open ? '' : 'locked'}" aria-label="Fase ${ph + 1}"><header><div><h3>Fase ${ph + 1} · ${P.sub}</h3><h2 style="font-size:19px">${P.name}</h2></div></header>
-      <p class="mute" style="font-size:14px">${P.ctx}</p>${ph === 4 && open ? `<button class="secondary" data-prof="1" style="margin-bottom:10px">${S.prof === null ? 'Escolher profissão' : 'Profissão: ' + PROFS[S.prof].n + ' · trocar'}</button>` : ''}
+      <p class="mute" style="font-size:14px">${P.ctx}</p>${ph === 6 && open ? `<details class="aula"><summary>Aula rápida: poupança x CDB</summary><table><tr><td></td><td><b>Poupança</b></td><td><b>CDB</b></td></tr><tr><td>Rende</td><td>0,5% ao mês + TR</td><td>Prefixado ou % do CDI</td></tr><tr><td>Imposto</td><td>Isenta de IR</td><td>IR de 22,5% a 15%</td></tr><tr><td>Resgate</td><td>Quando quiser</td><td>Diário ou no vencimento</td></tr><tr><td>Proteção</td><td>FGC até R$ 250 mil</td><td>FGC até R$ 250 mil</td></tr><tr><td>Risco</td><td>Baixo, mas perde da inflação</td><td>Risco do banco emissor</td></tr></table><p class="data">Decisão assertiva: reserva de emergência pede resgate fácil. Meta com prazo pede aplicação do mesmo prazo. Compare sempre o rendimento líquido e desconfie de taxa muito acima do mercado.</p></details>` : ''}${ph === 4 && open ? `<button class="secondary" data-prof="1" style="margin-bottom:10px">${S.prof === null ? 'Escolher profissão' : 'Profissão: ' + PROFS[S.prof].n + ' · trocar'}</button>` : ''}
       <div class="missions">${LEVELS.map((L, lv) => {
         const pr = S.prog[ph][lv], ok = unlocked(ph, lv), md = pr ? medalOf(pr.hits) : null;
         return `<button class="mis" data-ph="${ph}" data-lv="${lv}" ${ok ? '' : 'disabled'}><b>${L}</b><small>${LEVELS[lv] ? ['1 pt', '2 pts', '3 pts'][lv] + ' por acerto' : ''}</small>${md ? `<span class="medal ${md[0]}">${md[1]} · ${pr.pts} pts</span>` : `<small>${ok ? 'Jogar' : (lv === 0 ? 'Termine a fase anterior' : 'Acerte 1 no nível anterior')}</small>`}</button>`;
@@ -534,7 +568,7 @@ function question() {
   el(`${hud()}
   <div class="lvl"><h3>${P.name} · ${LEVELS[S.lv]} · ${S.qi + 1} de 2</h3><span class="chip ${LVL[q.lv]}">${LVLN[q.lv]} · ${q.lv + 1} pt</span></div>
   <div class="card"><p class="q">${q.q}</p>${q.data ? `<div class="qd">${q.data}</div>` : ''}</div>
-  ${S.ph === 4 ? '<p class="data">Valores de 2026: INSS (Portaria Interministerial MPS/MF nº 13/2026), imposto de renda (Lei 15.270/2025) e salário mínimo de R$ 1.621,00 (Decreto 12.797/2025). Confira sempre as tabelas atualizadas antes de decidir na vida real.</p>' : ''}
+  ${S.ph === 6 ? '<p class="data">Referências: poupança com Selic acima de 8,5% ao ano rende 0,5% ao mês + TR e é isenta de IR; CDB segue a tabela regressiva de IR (Lei 11.033/2004); FGC cobre até R$ 250 mil por CPF e instituição. As taxas de mercado mudam: confira sempre os valores atuais no Banco Central e na instituição.</p>' : ''}${S.ph === 4 ? '<p class="data">Valores de 2026: INSS (Portaria Interministerial MPS/MF nº 13/2026), imposto de renda (Lei 15.270/2025) e salário mínimo de R$ 1.621,00 (Decreto 12.797/2025). Confira sempre as tabelas atualizadas antes de decidir na vida real.</p>' : ''}
   ${done ? '' : `<form id="f" class="card" novalidate><label for="a">Sua resposta (em ${q.unit})</label>
     <div class="row"><input id="a" inputmode="decimal" autocomplete="off" data-focus placeholder="0"><span class="unit">${q.unit}</span></div>
     <p id="err" class="mute" role="alert"></p><button class="primary" type="submit">Conferir</button></form>`}

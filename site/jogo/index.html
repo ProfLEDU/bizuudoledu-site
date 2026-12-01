@@ -450,6 +450,16 @@ const CARDS = [
 ];
 const MAXPTS = 84;
 const SOBRA = 450, DESP = 1350, META = 3 * DESP;
+const investorCard = () => {
+  const pts = [5, 6].reduce((a, ph) => a + S.prog[ph].reduce((b, m) => b + (m ? m.pts : 0), 0), 0), max = 24, falta = r2(META - S.saldo);
+  const perfil = pts >= 18 ? ['Investidor atento', 'Você reconhece armadilhas e compara o rendimento líquido. Continue conferindo taxas e prazos antes de decidir.'] : pts >= 10 ? ['Investidor em formação', 'Você já entende o básico. Treine mais a comparação líquida (depois do IR) e a leitura das armadilhas.'] : ['Investidor iniciante', 'Comece pelo básico: reserva de emergência, comparação de taxas e desconfiança de promessas fáceis. Rejogue as fases 6 e 7.'];
+  return `<div class="card" style="border-color:var(--gold)"><h3>Seu perfil de investidor</h3><h2>${perfil[0]}</h2><p class="mute">${perfil[1]} (${pts} de ${max} pontos nas fases 6 e 7)</p>
+  <h3 style="margin-top:12px">Onde guardar cada objetivo</h3>
+  <table><tr><td><b>Reserva de emergência</b></td><td>${falta <= 0 ? 'Meta batida. Mantenha em aplicação com resgate fácil.' : `Faltam ${BRL(falta)}. Priorize aplicação com resgate diário.`}</td></tr>
+  <tr><td><b>Meta em até 1 ano</b></td><td>Aplicação com prazo igual ou menor que a meta. O IR é de 22,5% a 17,5%.</td></tr>
+  <tr><td><b>Meta acima de 2 anos</b></td><td>Prazo acima de 720 dias: o IR cai para 15%. Respeite o limite de R$ 250 mil do FGC por instituição.</td></tr></table>
+  <p class="data">Conteúdo educativo, não é recomendação de investimento. Confira sempre as taxas atuais e a situação da instituição.</p></div>`;
+};
 const goalCard = () => {
   const pc = Math.max(0, Math.min(100, Math.round(S.saldo / META * 100))), falta = r2(META - S.saldo), meses = Math.ceil(falta / SOBRA);
   return `<div class="card" id="goal"><h3>Meta: reserva de emergência</h3><p class="calc">3 × ${BRL(DESP)} = <b>${BRL(META)}</b></p>
@@ -632,6 +642,7 @@ function end() {
   <div class="card"><h3>Saldo final</h3><p style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">${BRL(S.saldo)}</p><p class="mute">começou com R$ 800,00 e ganhou R$ 450,00 de sobra por mês</p></div></div>
   <div class="card"><h3>Desempenho por fase</h3><table>${PHASES.map((P, ph) => `<tr><td>${P.name}</td><td>${S.prog[ph].reduce((a, m) => a + m.pts, 0)} de 12</td></tr>`).join('')}</table></div>
   ${goalCard()}
+  ${investorCard()}
   <div class="card" style="border-color:var(--gold)"><h3>Regra de ouro</h3><p>${S.saldo >= 0 ? 'Você terminou com saldo positivo: gastou menos do que ganhou.' : 'Você terminou no vermelho: gastou mais do que ganhou. Na vida real, o caderno de gastos teria avisado antes.'}</p></div>
   <button class="primary" id="again" data-focus>Jogar de novo</button><button class="secondary" id="eback" style="margin-top:10px">← Voltar ao mapa</button>`);
   document.getElementById('again').onclick = () => { newGame(); S.screen = 'map'; render(); };
