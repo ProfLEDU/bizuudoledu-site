@@ -61,6 +61,21 @@ with sync_playwright() as p:
             over(f'26r{nums[k]}')
             if k<43: pg.locator('main button',has_text='Próxima questão').click()
         pg.get_by_role('button',name='Ver resultado').click(); assert 'acertou 44 de 44' in pg.inner_text('#app'); print(name,'2026: 44/44 ok')
+        pg.goto('http://127.0.0.1:8765/'); pg.reload(); pg.locator('nav button',has_text='Simulados').click(); pg.get_by_role('button',name='2024',exact=True).click(); pg.get_by_role('button',name='Todas',exact=True).click(); pg.get_by_role('button',name='Começar simulado').click()
+        for k,L in enumerate('CECEBEDADC'+'AADECDBBCE'+'BDCCCACABB'+'ABBADDDCEA'+'DBBCE'):
+            pg.wait_for_function('Array.from(document.images).every(i=>i.complete && i.naturalWidth)')
+            assert f'ENEM 2024, Q{136+k}' in pg.inner_text('#app')
+            over(f'24q{136+k}'); pg.locator('main button',has_text=f'{L}) ').first.click(); assert 'Acertou' in pg.inner_text('#app'), ('2024',k)
+            if k<44: pg.locator('main button',has_text='Próxima questão').click()
+        pg.get_by_role('button',name='Ver resultado').click(); assert 'acertou 45 de 45' in pg.inner_text('#app'); print(name,'2024: 45/45 ok')
+        pg.goto('http://127.0.0.1:8765/'); pg.reload(); pg.locator('nav button',has_text='Simulados').click(); pg.get_by_role('button',name='2023',exact=True).click(); pg.get_by_role('button',name='Todas',exact=True).click(); pg.get_by_role('button',name='Começar simulado').click()
+        n23=list(range(136,177))+[178,179,180]
+        for k,L in enumerate('DCECACCBDECBEEABEABDDAADDABBBCCBCCDDAEBDAEEB'):
+            pg.wait_for_function('Array.from(document.images).every(i=>i.complete && i.naturalWidth)')
+            assert f'ENEM 2023, Q{n23[k]}' in pg.inner_text('#app'), ('2023',k)
+            over(f'23q{n23[k]}'); pg.locator('main button',has_text=f'{L}) ').first.click(); assert 'Acertou' in pg.inner_text('#app'), ('2023',k)
+            if k<43: pg.locator('main button',has_text='Próxima questão').click()
+        pg.get_by_role('button',name='Ver resultado').click(); assert 'acertou 44 de 44' in pg.inner_text('#app'); print(name,'2023: 44/44 ok')
         pg.goto('http://127.0.0.1:8765/'); pg.reload(); pg.locator('nav button',has_text='Simulados').click(); pg.get_by_role('button',name='2025',exact=True).click(); pg.get_by_role('button',name='Todas',exact=True).click(); pg.get_by_role('button',name='Começar simulado').click()
         n=0; imgs=set(); vids=[]
         while True:
