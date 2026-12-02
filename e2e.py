@@ -48,18 +48,19 @@ with sync_playwright() as p:
         pg.get_by_role('button',name='JUROS COMPOSTOS').click(); over('news-aberto')
         assert '#agenda' in pg.url
         pg.locator('nav button',has_text='Simulados').click(); pg.get_by_role('button',name='Todas',exact=True).click(); pg.get_by_role('button',name='Começar simulado').click()
-        gab='BEDABAABCD'
+        gab='BEDABAABCD'+'ECAEECDCA'+'CCDCDDBDCE'+'DAEEBBBBBE'+'DDAAC'
+        nums=list(range(136,146))+[146,147,148,149,150,151,152,154,155]+list(range(156,181))
         for k,L in enumerate(gab):
             pg.wait_for_function('Array.from(document.images).every(i=>i.complete && i.naturalWidth)')
-            assert f'ENEM 2026, Q{136+k}' in pg.inner_text('#app')
-            over(f'26q{136+k}'); pg.locator('main button',has_text=f'{L}) ').first.click(); assert 'Acertou' in pg.inner_text('#app'), k
-            if 136+k==144:
+            assert f'ENEM 2026, Q{nums[k]}' in pg.inner_text('#app')
+            over(f'26q{nums[k]}'); pg.locator('main button',has_text=f'{L}) ').first.click(); assert 'Acertou' in pg.inner_text('#app'), k
+            if nums[k]==144:
                 d=pg.get_by_role('button',name='Ver demonstração')
                 if d.count(): d.click()
                 assert yt.count()==1 and 'PLZbUGR0_FWJ' in yt.get_attribute('href')
-            over(f'26r{136+k}')
-            if k<9: pg.locator('main button',has_text='Próxima questão').click()
-        pg.get_by_role('button',name='Ver resultado').click(); assert 'acertou 10 de 10' in pg.inner_text('#app'); print(name,'2026: 10/10 ok')
+            over(f'26r{nums[k]}')
+            if k<43: pg.locator('main button',has_text='Próxima questão').click()
+        pg.get_by_role('button',name='Ver resultado').click(); assert 'acertou 44 de 44' in pg.inner_text('#app'); print(name,'2026: 44/44 ok')
         pg.goto('http://127.0.0.1:8765/'); pg.reload(); pg.locator('nav button',has_text='Simulados').click(); pg.get_by_role('button',name='2025',exact=True).click(); pg.get_by_role('button',name='Todas',exact=True).click(); pg.get_by_role('button',name='Começar simulado').click()
         n=0; imgs=set(); vids=[]
         while True:
