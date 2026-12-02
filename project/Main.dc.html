@@ -111,8 +111,28 @@ button{font-family:inherit;cursor:pointer}
 
 <sc-if value="{{ isSim }}" hint-placeholder-val="{{ false }}">
 <main style="max-width: 820px; margin: 0 auto; padding: 40px 20px; display: flex; flex-direction: column; gap: 20px">
+<sc-if value="{{ pickExam }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">Escolha a prova</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ exams }}" as="o" hint-placeholder-count="5">
+<button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 2px solid #0B1F3A; font-size: 14px; font-weight: 700; background: {{ o.bg }}; color: {{ o.fg }}">{{ o.label }}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ soon }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 14px; padding: 28px 24px; display: flex; flex-direction: column; gap: 14px">
+<span style="align-self: flex-start; background: #F2B705; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 800">EM BREVE</span>
+<h1 style="margin: 0; font-size: 28px; font-weight: 900">{{ soonTitle }}</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6">{{ soonText }}</p>
+<button type="button" onClick="{{ goEnem }}" style="align-self: flex-start; min-height: 48px; padding: 0 24px; border: none; border-radius: 8px; background: #0B1F3A; color: #FFFFFF; font-size: 15px; font-weight: 800">Treinar com o ENEM agora</button>
+</div>
+</sc-if>
+<sc-if value="{{ showEnem }}" hint-placeholder-val="{{ true }}">
 <h1 style="margin: 0; font-size: 32px; font-weight: 900">ENEM {{ examYear }}: Matemática</h1>
 <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #3B4A66">Fonte: Inep, ENEM {{ examYear }}, 2º dia, Caderno 5 Amarelo. Gabarito oficial ({{ annulledNote }}). Resoluções do Prof. LEDÚ.</p>
+</sc-if>
 <sc-if value="{{ setup }}" hint-placeholder-val="{{ true }}">
 <div style="background: #FFFFFF; border: 1px solid #D5DCE8; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 22px">
 <div style="display: flex; flex-direction: column; gap: 10px">
@@ -190,6 +210,24 @@ button{font-family:inherit;cursor:pointer}
 <div style="background: #0B1F3A; color: #FFFFFF; border-radius: 14px; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
 <h2 style="margin: 0; font-size: 26px; color: #F2B705">Simulado concluído</h2>
 <p style="margin: 0; font-size: 20px; font-weight: 700">Você acertou {{ score }} de {{ total }}.</p>
+<div style="width: 100%; max-width: 640px; background: #FFFFFF; color: #0B1F3A; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; text-align: left">
+<h3 style="margin: 0; font-size: 18px; font-weight: 900">Seu relatório por assunto</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; font-weight: 600">{{ priority }}</p>
+<sc-if value="{{ smallSample }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 13px; line-height: 1.6; background: #FFF4CC; border-radius: 8px; padding: 10px 12px">Atenção: com poucas questões, o relatório é só uma pista. Faça um simulado maior para um diagnóstico mais confiável.</p>
+</sc-if>
+<sc-for list="{{ report }}" as="r" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #D5DCE8; padding-top: 12px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 15px; font-weight: 800"><span>{{ r.name }}</span><span style="color: {{ r.color }}">{{ r.status }} · {{ r.ok }} de {{ r.n }}</span></div>
+<div style="height: 8px; border-radius: 4px; background: #E3E8F1"><div style="height: 8px; border-radius: 4px; width: {{ r.pct }}%; background: {{ r.color }}"></div></div>
+<sc-if value="{{ r.hasMiss }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; line-height: 1.5; color: #3B4A66">Você errou: {{ r.miss }}</span>
+</sc-if>
+<span style="font-size: 14px; line-height: 1.6">{{ r.advice }}</span>
+<a href="{{ r.url }}" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 8px; background: #F2B705; color: #0B1F3A; font-size: 13px; font-weight: 800; text-decoration: none">{{ r.vlabel }}</a>
+</div>
+</sc-for>
+</div>
 <button type="button" onClick="{{ restart }}" style="min-height: 48px; padding: 0 28px; border: none; border-radius: 8px; background: #F2B705; color: #0B1F3A; font-weight: 800">Refazer estas questões</button>
 <button type="button" onClick="{{ back }}" style="min-height: 48px; padding: 0 28px; border: 2px solid #FFFFFF; border-radius: 8px; background: #0B1F3A; color: #FFFFFF; font-weight: 700">Novo simulado</button>
 </div>
@@ -424,7 +462,7 @@ button{font-family:inherit;cursor:pointer}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1800}}'>
 class Component extends DCLogic {
-state = { tab: 'inicio', choice: null, i: 0, sel: null, open: false, score: 0, end: false, ids: null, block: 'todos', level: 'Todos', qty: 5, cat: 'Todos', openEv: null, year: 2026, curCat: 'Todos', curOpen: {}, past: false, mil: 'EEAR', tipOpen: null };
+state = { tab: 'inicio', choice: null, i: 0, sel: null, open: false, score: 0, end: false, log: [], exam: 'ENEM', ids: null, block: 'todos', level: 'Todos', qty: 5, cat: 'Todos', openEv: null, year: 2026, curCat: 'Todos', curOpen: {}, past: false, mil: 'EEAR', tipOpen: null };
 renderVals() {
 const VIDEOS = {
 r3: { title: 'Regra de três', url: 'https://youtu.be/FgEVAKxrpJw' },
@@ -466,7 +504,7 @@ return QS.map((x, k) => k).filter((k) => (QS[k].year || 2025) === year && QS[k].
 const avail = pool(this.state.block, this.state.level);
 const amount = Math.min(this.state.qty, avail.length);
 const opt = (label, on, patch) => ({ label, on, pick: () => this.setState(patch), bg: on ? '#0B1F3A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0B1F3A' });
-const fresh = { i: 0, sel: null, open: false, score: 0, end: false };
+const fresh = { i: 0, sel: null, open: false, score: 0, end: false, log: [] };
 const start = () => {
 const mix = avail.slice();
 for (let a = mix.length - 1; a > 0; a--) { const r = Math.floor(Math.random() * (a + 1)); const t = mix[a]; mix[a] = mix[r]; mix[r] = t; }
@@ -475,9 +513,38 @@ if (amount > 0) this.setState({ ...fresh, ids: mix.slice(0, amount).sort((x, y) 
 const sel = this.state.sel;
 const done = sel !== null;
 const hit = sel === q.correct;
+const EXAMS = [['ENEM', 'ENEM'], ['Fuvest', 'Fuvest (em breve)'], ['Unicamp', 'Unicamp (em breve)'], ['Unesp', 'Unesp (em breve)'], ['Militares', 'Militares (em breve)']];
+const SOON = { Fuvest: ['Simulado Fuvest', 'Estamos montando o banco de questões de Matemática da Fuvest (USP), com a resolução e a demonstração do Prof. LEDÚ em cada uma.'], Unicamp: ['Simulado Unicamp', 'Estamos montando o banco de questões de Matemática da Unicamp, com a resolução e a demonstração do Prof. LEDÚ em cada uma.'], Unesp: ['Simulado Unesp', 'Estamos montando o banco de questões de Matemática da Unesp, com a resolução e a demonstração do Prof. LEDÚ em cada uma.'], Militares: ['Simulados para turmas militares', 'Estamos montando os bancos de questões de EEAR, ESA, EsPCEx, ITA e IME, com a resolução e a demonstração do Prof. LEDÚ em cada uma.'] };
+const exam = this.state.exam;
+const GCH = 'https://www.youtube.com/@bizuudoledu';
+const GR = [
+{ name: 'Probabilidade e contagem', re: /probab|combinat|multiplicativo|contagem|permuta|códigos|senhas/i, advice: 'Revise o princípio multiplicativo, permutações e combinações e a razão casos favoráveis ÷ casos possíveis. Nas questões de “pelo menos um”, use o evento complementar.', url: GCH },
+{ name: 'Estatística', re: /estat|média|mediana|moda|desvio|ritmo médio/i, advice: 'Revise média simples e ponderada, mediana (ordene antes de achar o meio), moda e desvio padrão, e como ler tabelas e histogramas.', url: VIDEOS.est.url, vid: 'Estatística' },
+{ name: 'Geometria espacial', re: /espacial|volume|poliedro|cilindro|prisma|paralelepíped|sólidos|cone|esfera|projeção|planificação|capacidade/i, advice: 'Revise as fórmulas de volume (prisma, cilindro, cone, esfera) e a conversão de unidades (1 m³ = 1 000 L). Em projeções e planificações, desenhe a figura.', url: GCH },
+{ name: 'Geometria plana e analítica', re: /geometri|área|circunfer|triângulo|arco|setor|semelhança|coordenadas|localização|simetria|comprimento/i, advice: 'Revise áreas das figuras planas, Pitágoras, semelhança e comprimento da circunferência. Em geometria analítica, marque os pontos no plano.', url: GCH },
+{ name: 'Razão, proporção e escala', re: /raz[ãa]o|propor|escala|regra de três|velocidade|unidades|grandezas|medidas|notação|potências de 10|densidade|vazão/i, advice: 'Revise razão, proporção direta e inversa, regra de três, escala e conversão de unidades. Escreva sempre as unidades ao lado dos números.', url: VIDEOS.r3.url, vid: 'Regra de três' },
+{ name: 'Porcentagem e juros', re: /porcent|juros|acréscimo/i, advice: 'Revise porcentagem como fator multiplicador (+20% = ×1,20), aumentos e descontos sucessivos e juros compostos M = C·(1 + i)ᵗ.', url: GCH },
+{ name: 'Funções e gráficos', re: /fun[çc]|gráfic|trigonom|logar|tangente|tendência|inequa|tabela|matriz|leitura/i, advice: 'Revise função afim e quadrática (vértice e raízes), exponencial e logaritmo, e como ler gráficos e tabelas: identifique eixos, unidades e pontos-chave antes de calcular.', url: GCH },
+{ name: 'Álgebra, sequências e raciocínio', re: /./, advice: 'Revise equações e sistemas, progressões aritméticas e geométricas, padrões e operações básicas. Monte a equação a partir do enunciado, passo a passo.', url: VIDEOS.pa.url, vid: 'Progressões' }
+];
+const grpOf = (t) => GR.find((g) => g.re.test(t));
+const byG = {};
+(this.state.log || []).forEach((e) => { const g = grpOf(QS[e.id].topic); const r = byG[g.name] || (byG[g.name] = { g, n: 0, ok: 0, miss: [] }); r.n++; if (e.ok) r.ok++; else r.miss.push('Q' + QS[e.id].num + ' (' + (QS[e.id].year || 2025) + ')'); });
+const repRows = Object.values(byG).sort((a, b) => (a.ok / a.n - b.ok / b.n) || (b.n - a.n)).map((r) => { const pc = Math.round(100 * r.ok / r.n); const st = pc >= 75 ? 'Dominando' : pc >= 50 ? 'Quase lá' : 'Revisar primeiro'; return { name: r.g.name, n: r.n, ok: r.ok, pct: pc, status: st, color: pc >= 75 ? '#176B3A' : pc >= 50 ? '#9A6B00' : '#A4262C', hasMiss: r.miss.length > 0, miss: r.miss.join(', '), advice: r.ok === r.n ? 'Muito bem! Continue treinando com questões mais difíceis para manter o ritmo.' : r.g.advice, url: r.g.url, vlabel: r.g.vid ? 'Assistir: ' + r.g.vid : 'Ver aulas no YouTube' }; });
+const weak = repRows.filter((r) => r.ok < r.n);
 const simData = {
 isSim: cur.id === 'sim',
-setup: ids === null,
+pickExam: ids === null,
+exams: EXAMS.map((e) => opt(e[1], exam === e[0], { exam: e[0] })),
+soon: ids === null && exam !== 'ENEM',
+soonTitle: (SOON[exam] || ['', ''])[0],
+soonText: (SOON[exam] || ['', ''])[1] + ' Enquanto isso, treine com as provas do ENEM.',
+goEnem: () => this.setState({ exam: 'ENEM' }),
+showEnem: ids === null ? exam === 'ENEM' : true,
+report: repRows,
+smallSample: (this.state.log || []).length < 10,
+priority: weak.length === 0 ? 'Parabéns! Você acertou tudo nos assuntos desta prova. Experimente um simulado maior ou só com questões difíceis.' : 'Comece revisando: ' + weak.slice(0, 2).map((r) => r.name).join(' e ') + '. É onde você mais perdeu pontos.',
+setup: ids === null && exam === 'ENEM',
 running: ids !== null && !this.state.end,
 examYear: year,
 annulledNote: { 2026: 'a questão 153 foi anulada', 2025: 'a questão 178 foi anulada', 2024: 'nenhuma questão de Matemática foi anulada', 2023: 'a questão 177 foi anulada', 2022: 'a questão 175 foi anulada', 2021: 'a questão 178 foi anulada' }[year],
@@ -504,11 +571,11 @@ showDemo: done && (!hit || this.state.open),
 reveal: () => this.setState({ open: true }),
 next: () => this.setState(i + 1 < total ? { i: i + 1, sel: null, open: false } : { end: true }),
 nextLabel: i + 1 < total ? 'Próxima questão' : 'Ver resultado',
-restart: () => this.setState({ i: 0, sel: null, open: false, score: 0, end: false }),
+restart: () => this.setState({ i: 0, sel: null, open: false, score: 0, end: false, log: [] }),
 alts: q.alts.map((text, k) => {
 const right = done && k === q.correct;
 const wrong = done && k === sel && k !== q.correct;
-return { hasImg: q.imgs.length > 0, img: q.imgs[k] || '', imgAlt: 'Figura da alternativa ' + 'ABCDE'[k], label: 'ABCDE'[k] + ') ' + text + (right ? '  (correta)' : wrong ? '  (sua resposta)' : ''), pick: () => { if (this.state.sel === null) this.setState({ sel: k, score: this.state.score + (k === q.correct ? 1 : 0) }); }, border: right ? '#176B3A' : wrong ? '#A4262C' : '#C5CDDC', bg: right ? '#E3F4E9' : wrong ? '#FBE7E8' : '#FFFFFF' };
+return { hasImg: q.imgs.length > 0, img: q.imgs[k] || '', imgAlt: 'Figura da alternativa ' + 'ABCDE'[k], label: 'ABCDE'[k] + ') ' + text + (right ? '  (correta)' : wrong ? '  (sua resposta)' : ''), pick: () => { if (this.state.sel === null) this.setState({ sel: k, score: this.state.score + (k === q.correct ? 1 : 0), log: [...this.state.log, { id: ids[i], ok: k === q.correct }] }); }, border: right ? '#176B3A' : wrong ? '#A4262C' : '#C5CDDC', bg: right ? '#E3F4E9' : wrong ? '#FBE7E8' : '#FFFFFF' };
 })
 };
 const fuvest = 'https://www.fuvest.br/fuvest-2027-fuvest-antecipa-lista-convocados-2a-fase-e-dos-locais-de-prova/';
