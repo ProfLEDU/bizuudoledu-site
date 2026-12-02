@@ -41,7 +41,7 @@ with sync_playwright() as p:
                     assert 'Correto' in pg.inner_text('#app'); over('jogo-q') ; feitas+=1; pg.locator('#next').click()
                 if lv<2: pg.locator('#map').click()
             pg.locator('#ok').click(); pg.locator('#draw').click(); pg.locator('#nx').click()
-        pg.locator('#fin').click(); over('jogo-fim'); assert '84' in pg.inner_text('#app') and feitas==42
+        pg.locator('#fin').click(); over('jogo-fim'); print('FIM:',pg.inner_text('#app')[:300].replace(chr(10),' | ')); assert '96' in pg.inner_text('#app') and feitas==48
         pg.locator('#eback').click(); pg.go_back(); pg.wait_for_selector('.portal'); pg.locator('.portal').click(); pg.wait_for_url('**/#jogo'); print(name,'jogo',feitas,'desafios ok')
         pg.locator('nav button',has_text='Notícias').click()
         pg.get_by_role('button',name='Ver detalhes').first.click(); pg.get_by_role('button',name='Militares').click(); pg.get_by_role('button',name='EsPCEx').click()
