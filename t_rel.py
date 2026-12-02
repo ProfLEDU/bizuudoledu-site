@@ -15,7 +15,7 @@ with sync_playwright() as p:
         for k in range(10):
             pg.locator('main button',has_text='A) ').first.click() if k%2==0 else pg.locator('main button',has_text='B) ').first.click()
             pg.locator('main button',has_text='Próxima questão' if k<9 else 'Ver resultado').click()
-        t=pg.inner_text('#app'); assert 'Seu relatório por assunto' in t and 'Comece revisando' in t and '{{' not in t
+        t=pg.inner_text('#app'); assert "Aulas para revisar" in t and "Seu relatório por assunto" in t and 'Comece revisando' in t and '{{' not in t
         print(name,[l for l in t.split('\n') if ' de ' in l and '·' in l][:8]); 
         o=pg.evaluate('document.documentElement.scrollWidth-window.innerWidth'); assert o<=0,o
         pg.screenshot(path=f'work/rel-{name}.png',full_page=True)
