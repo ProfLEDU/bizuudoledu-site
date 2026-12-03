@@ -16,7 +16,7 @@ with sync_playwright() as p:
             if '{{' in pg.inner_text('body'): errs.append(tag+' placeholder')
             pg.screenshot(path=f'work/{name}-{tag}.png',full_page=True)
         yt=pg.locator('a[href^="https://youtu.be/"], a[href*="youtube.com/playlist"]'); assert yt.count()==6 and len(set(yt.evaluate_all('a=>a.map(x=>x.href)')))==6; print(name,'videos home ok')
-        over('home'); pg.get_by_role('button',name='B) R$ 198,00').click(); assert 'Acertou' in pg.inner_text('#app')
+        over('home'); pg.locator('section button',has_text='A) ').first.click(); assert re.search('Acertou|Quase',pg.inner_text('#app')) and 'Resposta: alternativa' in pg.inner_text('#app'); t0=pg.locator('p',has_text='Qual').first.inner_text() if False else None; pg.get_by_role('button',name='Próximo desafio').click(); assert 'Resposta: alternativa' not in pg.inner_text('#app')
         for t in ['Notícias e Datas','Questões e Simulados','Jogo da Vida Adulta','Cursos','Apostilas']:
             pg.locator('nav button',has_text=t).click(); over(t.split()[0])
         pg.locator('nav button',has_text='Curiosidades').click(); assert pg.locator('article').count()==14; over('bizus')
