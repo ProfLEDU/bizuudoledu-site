@@ -19,13 +19,13 @@ with sync_playwright() as p:
         over('home'); pg.locator('section button',has_text='A) ').first.click(); assert re.search('Acertou|Quase',pg.inner_text('#app')) and 'Resposta: alternativa' in pg.inner_text('#app'); t0=pg.locator('p',has_text='Qual').first.inner_text() if False else None; pg.get_by_role('button',name='Próximo desafio').click(); assert 'Resposta: alternativa' not in pg.inner_text('#app')
         for t in ['Notícias e Datas','Questões e Simulados','Jogo da Vida Adulta','Cursos','Apostilas']:
             pg.locator('nav button',has_text=t).click(); over(t.split()[0])
-        pg.locator('nav button',has_text='Curiosidades').click(); assert pg.locator('article').count()==14; over('bizus')
-        for k in range(14):
+        pg.locator('nav button',has_text='Curiosidades').click(); assert pg.locator('article').count()==38; over('bizus')
+        for k in range(38):
             a=pg.locator('article').nth(k); a.get_by_role('button',name='Ver por que funciona').click(); a=pg.locator('article').nth(k); a.get_by_role('button',name='Ver resposta').click()
-        assert pg.get_by_role('button',name='Esconder resposta').count()==14 and pg.locator('article svg rect').count()==25; over('bizus-aberto')
+        assert pg.get_by_role('button',name='Esconder resposta').count()==38 and pg.locator('article svg rect').count()==25; over('bizus-aberto')
         assert yt.count()==1 and yt.get_attribute('href')=='https://youtu.be/vkGYzToJopU'
-        pg.get_by_role('button',name='Bizus rápidos').click(); assert pg.locator('article').count()==8
-        pg.get_by_role('button',name='Curiosidades',exact=True).last.click(); assert pg.locator('article').count()==6; print(name,'bizus ok')
+        pg.get_by_role('button',name='Bizus rápidos').click(); assert pg.locator('article').count()==21
+        pg.get_by_role('button',name='Curiosidades',exact=True).last.click(); assert pg.locator('article').count()==17; print(name,'bizus ok')
         pg.locator('nav button',has_text='Cursos').click(); assert pg.get_by_role('link',name='Ver curso na Hotmart').get_attribute('href')=='https://go.hotmart.com/E73876933P'; assert pg.get_by_role('link',name='Ver curso do ENEM na Hotmart').get_attribute('href')=='https://go.hotmart.com/M58944317H?dp=1'
         pg.locator('nav button',has_text='Jogo da Vida').click(); pg.get_by_role('link',name='Jogar agora').click(); pg.wait_for_url('**/jogo/'); over('jogo-inicio')
         pg.get_by_role('button',name='Jogar sozinho').click()
