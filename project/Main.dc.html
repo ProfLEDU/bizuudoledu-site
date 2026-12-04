@@ -176,6 +176,12 @@ button{font-family:inherit;cursor:pointer}
 </div>
 </div>
 <p role="status" style="margin: 0; font-size: 15px; font-weight: 600">{{ summary }}</p>
+<sc-if value="{{ triInfo }}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFF4CC; border: 2px solid #F2B705; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<strong style="font-size: 14px">{{ triHead }}</strong>
+<span style="font-size: 13px; line-height: 1.6">{{ triBody }}</span>
+</div>
+</sc-if>
 <button type="button" onClick="{{ start }}" style="min-height: 52px; border: none; border-radius: 10px; background: #F2B705; color: #0B1F3A; font-size: 16px; font-weight: 800">Começar simulado</button>
 </div>
 </sc-if>
@@ -220,6 +226,15 @@ button{font-family:inherit;cursor:pointer}
 <h2 style="margin: 0; font-size: 26px; color: #F2B705">Simulado concluído</h2>
 <p style="margin: 0; font-size: 20px; font-weight: 700">Você acertou {{ score }} de {{ total }}.</p>
 <p style="margin: 0; font-size: 16px; font-weight: 700; color: #F2B705">Neste simulado: +{{ runXp }} XP. {{ bonusMsg }}</p>
+<sc-if value="{{ triOn }}" hint-placeholder-val="{{ false }}">
+<div style="width: 100%; max-width: 640px; background: #FFFFFF; color: #0B1F3A; border: 3px solid #F2B705; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px; text-align: left">
+<span style="align-self: flex-start; background: #F2B705; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 800">ESTIMATIVA, NÃO É A NOTA OFICIAL</span>
+<h3 style="margin: 0; font-size: 18px; font-weight: 900">Faixa estimada de TRI em Matemática</h3>
+<p style="margin: 0; font-size: 26px; font-weight: 900">{{ triRange }}</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; font-weight: 600">{{ triText }}</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; background: #FFF4CC; border-radius: 8px; padding: 10px 12px">Importante: esta é uma simulação do Bizuu do LEDÚ, feita com faixas aproximadas de edições anteriores e o peso de cada questão pelo nível. O Inep não divulga os parâmetros das questões, então a nota oficial pode ser diferente, para mais ou para menos. A nota real também depende das outras áreas e de cada edição do exame.</p>
+</div>
+</sc-if>
 <div style="width: 100%; max-width: 640px; background: #FFFFFF; color: #0B1F3A; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; text-align: left">
 <h3 style="margin: 0; font-size: 18px; font-weight: 900">Seu relatório por assunto</h3>
 <p style="margin: 0; font-size: 15px; line-height: 1.6; font-weight: 600">{{ priority }}</p>
@@ -549,6 +564,24 @@ const hit = sel === q.correct;
 const EXAMS = [['ENEM', 'ENEM'], ['Fuvest', 'Fuvest'], ['Unicamp', 'Unicamp (em breve)'], ['Unesp', 'Unesp (em breve)'], ['Militares', 'Militares (em breve)']];
 const SOON = { Unicamp: ['Simulado Unicamp', 'Estamos montando o banco de questões de Matemática da Unicamp, com a resolução e a demonstração do Prof. LEDÚ em cada uma.'], Unesp: ['Simulado Unesp', 'Estamos montando o banco de questões de Matemática da Unesp, com a resolução e a demonstração do Prof. LEDÚ em cada uma.'], Militares: ['Simulados para turmas militares', 'Estamos montando os bancos de questões de EEAR, ESA, EsPCEx, ITA e IME, com a resolução e a demonstração do Prof. LEDÚ em cada uma.'] };
 const GCH = 'https://www.youtube.com/@bizuudoledu';
+const TRIT = [[0, 400], [5, 430], [10, 495], [15, 550], [20, 620], [25, 700], [30, 780], [35, 840], [40, 890], [45, 940]];
+const triAt = (h) => { for (let a = 1; a < TRIT.length; a++) { if (h <= TRIT[a][0]) { const p0 = TRIT[a - 1], p1 = TRIT[a]; return p0[1] + (p1[1] - p0[1]) * (h - p0[0]) / (p1[0] - p0[0]); } } return 940; };
+const triOn = exam === 'ENEM' && this.state.end && ids !== null && inYear.length >= 44 && ids.length === inYear.length;
+let triText = '', triRange = '';
+if (triOn) {
+const LW = { 'Fácil': 1, 'Médio': 1.5, 'Difícil': 2.2 };
+const lg = this.state.log || [];
+let wOk = 0, wAll = 0, hits = 0, inv = 0;
+lg.forEach((e) => { const w = LW[QS[e.id].level] || 1.5; wAll += w; if (e.ok) { wOk += w; hits++; } });
+lg.forEach((a) => { if (!a.ok && QS[a.id].level === 'Fácil') lg.forEach((b) => { if (b.ok && QS[b.id].level === 'Difícil') inv++; }); });
+const eff = Math.max(0, Math.min(45, 45 * wOk / wAll));
+const centro = triAt(eff);
+const meia = Math.min(110, 45 + Math.round(inv / 3));
+const r10 = (v) => Math.round(v / 10) * 10;
+const lo = Math.max(300, r10(centro - meia)), hi = Math.min(1000, r10(centro + meia));
+triRange = 'entre ' + lo + ' e ' + hi + ' pontos';
+triText = inv >= 6 ? 'Você errou questões fáceis e acertou difíceis. No TRI real isso pode ser lido como chute e baixar a nota; por isso a faixa ficou mais larga.' : 'Suas respostas foram coerentes com o nível das questões, o que ajuda no TRI real.';
+}
 const GR = [
 { name: 'Probabilidade e contagem', re: /probab|combinat|multiplicativo|contagem|permuta|códigos|senhas/i, advice: 'Revise o princípio multiplicativo, permutações e combinações e a razão casos favoráveis ÷ casos possíveis. Nas questões de “pelo menos um”, use o evento complementar.', v: [['Fatorial e análise combinatória', 'https://www.youtube.com/watch?v=Pwc7oTiWQaM'], ['Arranjo e combinação simples', 'https://www.youtube.com/watch?v=Ep1X6RLNJw0'], ['Permutação', 'https://www.youtube.com/watch?v=OFmivFKwyik']] },
 { name: 'Estatística', re: /estat|média|mediana|moda|desvio|ritmo médio/i, advice: 'Revise média simples e ponderada, mediana (ordene antes de achar o meio), moda e desvio padrão, e como ler tabelas e histogramas.', v: [['Média: aritmética, ponderada e outras', 'https://www.youtube.com/watch?v=S1S7PC82WPo'], ['Média, mediana e moda', 'https://www.youtube.com/watch?v=ioi4BW1e5-4'], ['Desvio padrão', 'https://www.youtube.com/watch?v=k3FzeJLwqD8']] },
@@ -588,6 +621,11 @@ examSource: exam === 'Fuvest' ? 'Fonte: Fuvest, Vestibular ' + year + ', 1ª fas
 qexam: q.exam || 'ENEM',
 report: repRows,
 smallSample: (this.state.log || []).length < 10,
+triOn, triRange, triText,
+triInfo: exam === 'ENEM',
+triFull: exam === 'ENEM' && amount === inYear.length && inYear.length >= 44,
+triHead: (exam === 'ENEM' && amount === inYear.length && inYear.length >= 44) ? 'Simulado completo: no final você verá uma faixa estimada de TRI' : 'Quer ver uma estimativa de TRI? Faça o simulado completo',
+triBody: (exam === 'ENEM' && amount === inYear.length && inYear.length >= 44) ? 'É uma estimativa do Bizuu do LEDÚ, não é a nota oficial do Inep. A nota real pode ser diferente.' : 'Escolha Todas as questões, nível Todos e quantidade Todas. Ao terminar, você recebe uma faixa estimada de TRI em Matemática. É só uma estimativa, não é a nota oficial do Inep.',
 priority: weak.length === 0 ? 'Parabéns! Você acertou tudo nos assuntos desta prova. Experimente um simulado maior ou só com questões difíceis.' : 'Comece revisando: ' + weak.slice(0, 2).map((r) => r.name).join(' e ') + '. É onde você mais perdeu pontos.',
 setup: ids === null && (exam === 'ENEM' || exam === 'Fuvest'),
 running: ids !== null && !this.state.end,
