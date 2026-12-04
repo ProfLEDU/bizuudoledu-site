@@ -611,7 +611,7 @@ return { text, opts, ans: opts.indexOf(ans), val: ans };
 }
 xpAward(key, pts) { const d = this.xpLoad(); if (d.done[key]) return 0; d.done[key] = 1; d.xp += pts; this.xpSave(d); return pts; }
 xpDaily(day) { const d = this.xpLoad(); if (d.last === day) return d.streak; d.streak = d.last === day - 1 ? d.streak + 1 : 1; d.last = day; d.best = Math.max(d.best || 0, d.streak); this.xpSave(d); return d.streak; }
-state = { tab: 'inicio', vSide: 'X', vMode: 'math', vLvl: 'facil', vOn: false, vB: [null, null, null, null, null, null, null, null, null], vOver: null, vLine: [], vQ: null, vCell: null, vMsg: '', vXp: '', choice: null, chIdx: null, chGot: 0, chStreak: 0, runXp: 0, qxp: 0, bonus: 0, i: 0, sel: null, open: false, score: 0, end: false, log: [], exam: 'ENEM', ids: null, block: 'todos', level: 'Todos', qty: 5, cat: 'Todos', openEv: null, year: 2026, curCat: 'Todos', curPick: null, curOpen: {}, past: false, mil: 'EEAR', tipOpen: null };
+state = { tab: 'inicio', vSide: 'X', vMode: 'math', vLvl: 'facil', vLast: -1, vOn: false, vB: [null, null, null, null, null, null, null, null, null], vOver: null, vLine: [], vQ: null, vCell: null, vMsg: '', vXp: '', choice: null, chIdx: null, chGot: 0, chStreak: 0, runXp: 0, qxp: 0, bonus: 0, i: 0, sel: null, open: false, score: 0, end: false, log: [], exam: 'ENEM', ids: null, block: 'todos', level: 'Todos', qty: 5, cat: 'Todos', openEv: null, year: 2026, curCat: 'Todos', curPick: null, curOpen: {}, past: false, mil: 'EEAR', tipOpen: null };
 renderVals() {
 const VIDEOS = {
 r3: { title: 'Regra de três', url: 'https://youtu.be/FgEVAKxrpJw' },
@@ -728,17 +728,19 @@ const vPlace = (i, extra) => {
 const b = this.state.vB.slice(); b[i] = VP;
 let e = this.vEnd(b); if (e) return vFinish(b, e.w, e.line, extra);
 const k = this.vAi(b, VA, VP, this.state.vLvl); b[k] = VA;
-e = this.vEnd(b); if (e) return vFinish(b, e.w, e.line, extra);
-this.setState({ vB: b, vQ: null, vCell: null, ...extra });
+const ex2 = { ...extra, vMsg: (extra.vMsg ? extra.vMsg + ' ' : '') + 'O Bizuu jogou na casa ' + (k + 1) + '.', vLast: k };
+e = this.vEnd(b); if (e) return vFinish(b, e.w, e.line, ex2);
+this.setState({ vB: b, vQ: null, vCell: null, ...ex2 });
 };
-const vAiOnly = (extra) => {
+const vAiOnly = (extra, pre) => {
 const b = this.state.vB.slice(); const k = this.vAi(b, VA, VP, this.state.vLvl); b[k] = VA;
-const e = this.vEnd(b); if (e) return vFinish(b, e.w, e.line, extra);
-this.setState({ vB: b, vQ: null, vCell: null, ...extra });
+const msg = pre + ' O Bizuu jogou na casa ' + (k + 1) + '.';
+const e = this.vEnd(b); if (e) return vFinish(b, e.w, e.line, { vMsg: msg, vLast: k });
+this.setState({ vB: b, vQ: null, vCell: null, vMsg: msg, vLast: k });
 };
 const vStart = () => {
 const blank = [null, null, null, null, null, null, null, null, null];
-this.setState({ vOn: true, vB: blank, vOver: null, vLine: [], vQ: null, vCell: null, vMsg: '', vXp: '' });
+this.setState({ vLast: -1, vOn: true, vB: blank, vOver: null, vLine: [], vQ: null, vCell: null, vMsg: '', vXp: '' });
 if (VP === 'O') { const b = blank.slice(); b[this.vAi(b, 'X', 'O', this.state.vLvl)] = 'X'; this.setState({ vB: b }); }
 };
 const vq = this.state.vQ;
@@ -754,10 +756,10 @@ vLevelHelp: (this.state.vMode === 'math' ? { facil: 'Bizuu joga ao acaso. Contas
 vStart,
 vScoreW: VSC.w, vScoreD: VSC.d, vScoreL: VSC.l,
 vResetScore: () => { this.vSave({ w: 0, d: 0, l: 0 }); this.setState({ vMsg: this.state.vMsg }); },
-vCells: this.state.vB.map((c, i) => { const win = this.state.vLine.indexOf(i) >= 0; const canTap = !c && !this.state.vOver && !vq; return { label: c || '', aria: 'Casa ' + (i + 1) + ': ' + (c ? c : 'vazia'), pick: () => { if (!canTap) return; if (this.state.vMode === 'math') this.setState({ vQ: this.vQuestion(this.state.vLvl), vCell: i, vMsg: '' }); else vPlace(i, { vMsg: '' }); }, bg: win ? '#F2B705' : vq && this.state.vCell === i ? '#FFF4CC' : '#FFFFFF', fg: c === VP ? '#0B1F3A' : '#A4262C' }; }),
+vCells: this.state.vB.map((c, i) => { const win = this.state.vLine.indexOf(i) >= 0; const canTap = !c && !this.state.vOver && !vq; return { label: c || '', aria: 'Casa ' + (i + 1) + ': ' + (c ? c : 'vazia'), pick: () => { if (!canTap) return; if (this.state.vMode === 'math') this.setState({ vQ: this.vQuestion(this.state.vLvl), vCell: i, vMsg: '' }); else vPlace(i, { vMsg: '' }); }, bg: win ? '#F2B705' : vq && this.state.vCell === i ? '#FFF4CC' : this.state.vLast === i ? '#FBE3E4' : '#FFFFFF', fg: c === VP ? '#0B1F3A' : '#A4262C' }; }),
 vAsk: !!vq && !this.state.vOver,
 vQText: vq ? vq.text : '',
-vOpts: vq ? vq.opts.map((o, k) => ({ label: String(o), pick: () => { if (k === vq.ans) vPlace(this.state.vCell, { vMsg: 'Acertou! Casa marcada.' }); else vAiOnly({ vMsg: 'Errou: ' + vq.text.replace('?', '').replace(' = ', '') + ' = ' + vq.val + '. Você perdeu a vez.' }); } })) : [],
+vOpts: vq ? vq.opts.map((o, k) => ({ label: String(o), pick: () => { if (k === vq.ans) vPlace(this.state.vCell, { vMsg: 'Acertou! Casa marcada.' }); else vAiOnly({}, 'Errou: ' + vq.text.replace('?', '').replace(' = ', '') + ' = ' + vq.val + '. Você perdeu a vez.'); } })) : [],
 vCancel: () => this.setState({ vQ: null, vCell: null }),
 vStatus: this.state.vOver ? (this.state.vOver === 'win' ? 'Você venceu!' : this.state.vOver === 'lose' ? 'O Bizuu venceu desta vez.' : 'Deu empate.') : vq ? 'Responda para marcar a casa ' + (this.state.vCell + 1) + '.' : 'Sua vez. Você joga com ' + VP + '.',
 vMsgShow: this.state.vMsg,
