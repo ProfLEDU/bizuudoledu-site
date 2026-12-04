@@ -14,13 +14,14 @@ body{margin:0}
 a{color:#0B1F3A}a:hover{color:#1D4073}
 button{font-family:inherit;cursor:pointer}
 .abas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (min-width:601px){.abas{gap:6px}.abas button{height:40px !important;font-size:13px !important}}
 @media (max-width:600px){.abas{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </helmet>
 <div style="font-family: Montserrat, sans-serif; background: #F4F6FA; color: #0B1F3A; min-height: 100vh">
 
 <header style="background: #0B1F3A; border-bottom: 4px solid #F2B705">
-<div style="max-width: 1140px; margin: 0 auto; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="max-width: 1140px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="color: #FFFFFF; font-size: 24px; font-weight: 900">BIZUU DO LEDÚ</span>
 <span style="color: #F2B705; font-size: 14px; font-weight: 700; letter-spacing: 3px">PORTAL DA MATEMÁTICA</span>
@@ -30,7 +31,7 @@ button{font-family:inherit;cursor:pointer}
 <button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="height: 52px; padding: 0 8px; border-radius: 8px; border: 1px solid #F2B705; font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center; background: {{ t.bg }}; color: {{ t.fg }}">{{ t.label }}</button>
 </sc-for>
 </nav>
-<div role="status" aria-label="Seu progresso" style="flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; border-top: 1px solid #22385C; padding-top: 12px; color: #FFFFFF; font-size: 13px; font-weight: 700">
+<div role="status" aria-label="Seu progresso" style="flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; border-top: 1px solid #22385C; padding-top: 10px; color: #FFFFFF; font-size: 13px; font-weight: 700">
 <span style="background: #F2B705; color: #0B1F3A; border-radius: 6px; padding: 4px 10px; font-weight: 800">{{ xpLevel }}</span>
 <span>{{ xpTotal }} XP</span>
 <span>{{ xpStreak }}</span>
