@@ -277,6 +277,11 @@ button{font-family:inherit;cursor:pointer}
 <span style="font-size: 12px; font-weight: 800; letter-spacing: 2px">PRÓXIMO COMPROMISSO</span>
 <span style="font-size: 22px; font-weight: 800; line-height: 1.3">{{ nextTitle }}</span>
 <span style="font-size: 15px; font-weight: 600">{{ nextDate }}</span>
+<span style="font-size: 15px; font-weight: 700; line-height: 1.5; background: rgba(255,255,255,0.55); border-radius: 8px; padding: 8px 10px">{{ nextPlan }}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+<button type="button" onClick="{{ goSim }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; border: none; background: #0B1F3A; color: #FFFFFF">Fazer um simulado</button>
+<button type="button" onClick="{{ goBizus }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; border: 2px solid #0B1F3A; background: transparent; color: #0B1F3A">Ver bizus</button>
+</div>
 </div>
 </section>
 </sc-if>
@@ -294,6 +299,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="padding: 18px; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 20px; font-weight: 900">{{ e.date }}</span><span style="background: {{ e.badgeBg }}; color: {{ e.badgeFg }}; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 800">{{ e.status }}</span></div>
 <h2 style="margin: 0; font-size: 18px; font-weight: 800; line-height: 1.35">{{ e.title }}</h2>
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 1px; color: {{ e.tagFg }}">{{ e.tag }}</span>
 <button type="button" onClick="{{ e.toggle }}" aria-expanded="{{ e.open }}" style="min-height: 44px; border: 2px solid #0B1F3A; border-radius: 8px; background: #FFFFFF; color: #0B1F3A; font-size: 14px; font-weight: 700">{{ e.button }}</button>
 <sc-if value="{{ e.open }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.6">
@@ -655,6 +661,13 @@ const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
 const day = (d) => { const p = d.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); };
 const left = (d) => Math.round((day(d) - today) / 86400000);
 const when = (e) => left(e.to) < 0 ? 'Encerrado' : left(e.from) <= 0 ? 'É hoje' : left(e.from) === 1 ? 'É amanhã' : 'Faltam ' + left(e.from) + ' dias';
+const PREV = ['eear', 'unr', 'ban'];
+const PLAN = {
+ENEM: '{d}Plano: porcentagem, razão e proporção, geometria e leitura de gráficos. Treine com uma prova anterior.',
+Vestibulares: '{d}Plano: resolva por escrito, mostrando cada passo. Revise funções, geometria e probabilidade.',
+Militares: '{d}Plano: revise as bases (frações, equações, trigonometria) e faça questões de provas anteriores.',
+Concursos: '{d}Plano: raciocínio lógico, porcentagem, regra de três e juros. Treine com tempo.'
+};
 const upcoming = EVENTS.filter((e) => left(e.to) >= 0);
 const first = upcoming[0];
 const cat = this.state.cat;
@@ -681,12 +694,15 @@ nextBig: first ? (left(first.from) <= 0 ? 'HOJE' : String(left(first.from))) : '
 nextSmall: first ? (left(first.from) <= 0 ? 'fique atento' : left(first.from) === 1 ? 'dia' : 'dias') : '',
 nextTitle: first ? upcoming.filter((e) => e.from === first.from || left(e.from) <= 0).map((e) => e.title + ' (' + e.date + ')').join(' e ') : '',
 nextDate: 'Confira os detalhes nos cartões abaixo.',
+nextPlan: first ? (PLAN[first.cat] || '') .replace('{d}', left(first.from) <= 0 ? '' : (left(first.from) === 1 ? 'Falta 1 dia. ' : 'Faltam ' + left(first.from) + ' dias. ')) : '',
+goSim: go('sim'),
+goBizus: go('bizus'),
 filters: ['Todos', 'ENEM', 'Vestibulares', 'Militares', 'Concursos'].map((c) => chip(c, cat === c, { cat: c, openEv: null })),
 events: shown.map((e) => {
 const open = this.state.openEv === e.id;
 const status = when(e);
 const hot = status === 'É hoje' || status === 'É amanhã';
-return { ...e, open, status, button: open ? 'Fechar detalhes' : 'Ver detalhes', toggle: () => this.setState({ openEv: open ? null : e.id }), badgeBg: hot ? '#A4262C' : '#EEF2F9', badgeFg: hot ? '#FFFFFF' : '#0B1F3A', artEnem: e.cat === 'ENEM', artVest: e.cat === 'Vestibulares', artMil: e.cat === 'Militares', artConc: e.cat === 'Concursos' };
+return { ...e, tag: PREV.includes(e.id) ? 'DATA PREVISTA: CONFIRME NA FONTE' : 'DATA OFICIAL', tagFg: PREV.includes(e.id) ? '#8A5A00' : '#176B3A', open, status, button: open ? 'Fechar detalhes' : 'Ver detalhes', toggle: () => this.setState({ openEv: open ? null : e.id }), badgeBg: hot ? '#A4262C' : '#EEF2F9', badgeFg: hot ? '#FFFFFF' : '#0B1F3A', artEnem: e.cat === 'ENEM', artVest: e.cat === 'Vestibulares', artMil: e.cat === 'Militares', artConc: e.cat === 'Concursos' };
 }),
 noEvents: shown.length === 0,
 showPast: this.state.past,
