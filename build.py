@@ -83,7 +83,7 @@ html=f'''<!doctype html>
 <link rel="icon" href="{favicon}">
 {helmet}<style>
 *{{box-sizing:border-box}}
-@media (max-width:600px){{h1{{font-size:30px !important}}nav[aria-label="Abas do portal"] button{{flex:1 1 40%}}nav[aria-label="Abas do portal"]{{width:100%}}}}
+@media (max-width:600px){{h1{{font-size:30px !important}}nav[aria-label="Abas do portal"]{{width:100%}}}}
 </style>
 </head>
 <body>
