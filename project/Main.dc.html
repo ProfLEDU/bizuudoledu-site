@@ -747,7 +747,7 @@ vModes: [['math', 'Matemático (com cálculo mental)'], ['classic', 'Clássico']
 vSides: [['X', 'Jogar com X'], ['O', 'Jogar com O']].map(([id, label]) => opt(label, this.state.vSide === id, { vSide: id })),
 vLevels: [['facil', 'Fácil'], ['medio', 'Médio'], ['dificil', 'Difícil']].map(([id, label]) => opt(label, this.state.vLvl === id, { vLvl: id })),
 vModeHelp: this.state.vMode === 'math' ? 'Para marcar uma casa, responda uma conta de cabeça. Se errar, perde a vez. A primeira vitória do dia em cada nível dá XP.' : 'Jogo da velha comum, sem perguntas.',
-vLevelHelp: { facil: 'Bizuu joga ao acaso. Contas de tabuada e soma.', medio: 'Bizuu bloqueia e aproveita seus erros. Tabuada até 12, frações e porcentagem.', dificil: 'Bizuu é imbatível: o melhor que você consegue é empatar. Contas mais puxadas.' }[this.state.vLvl],
+vLevelHelp: (this.state.vMode === 'math' ? { facil: 'Bizuu joga ao acaso. Contas de tabuada e soma.', medio: 'Bizuu bloqueia e aproveita seus erros. Tabuada até 12, frações e porcentagem.', dificil: 'Bizuu é imbatível: o melhor que você consegue é empatar. Contas mais puxadas.' } : { facil: 'Bizuu joga ao acaso.', medio: 'Bizuu bloqueia e aproveita seus erros.', dificil: 'Bizuu é imbatível: o melhor que você consegue é empatar.' })[this.state.vLvl],
 vStart,
 vScoreW: VSC.w, vScoreD: VSC.d, vScoreL: VSC.l,
 vResetScore: () => { this.vSave({ w: 0, d: 0, l: 0 }); this.setState({ vMsg: this.state.vMsg }); },
@@ -947,6 +947,7 @@ cards: [
 { title: 'Simulados', text: 'Responda e veja a demonstração quando errar.', action: 'Começar', pick: go('sim') },
 { title: 'Notícias e Datas', text: 'Datas de prova, contagem regressiva e dicas.', action: 'Ver agenda', pick: go('agenda') },
 { title: 'Jogo da Vida Adulta', text: 'Aprenda educação financeira tomando decisões.', action: 'Jogar', pick: go('jogo') },
+{ title: 'Jogo da Velha', text: 'Jogue contra o Bizuu e treine o cálculo mental.', action: 'Jogar', pick: go('velha') },
 { title: 'Apostilas', text: 'Matemática e Educação Financeira para estudar.', action: 'Ver materiais', pick: go('apostilas') }
 ]
 };
