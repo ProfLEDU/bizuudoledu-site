@@ -11,6 +11,7 @@ with sync_playwright() as p:
         pg.on('response',lambda r: r.status>=400 and errs.append(f'{r.status} {r.url}'))
         pg.goto('http://127.0.0.1:8766/'); pg.locator('nav button',has_text='Questões e Simulados').click()
         pg.get_by_role('button',name='Fuvest',exact=True).click()
+        pg.get_by_role('button',name='2026',exact=True).click()
         t=pg.inner_text('#app'); assert 'Fuvest 2026' in t and 'Prova V1' in t and '9 questões' not in t, t[:300]
         pg.get_by_role('button',name='2025',exact=True).click(); assert 'Fuvest 2025' in pg.inner_text('#app')
         pg.get_by_role('button',name='Todas',exact=True).click()
