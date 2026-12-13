@@ -5,7 +5,7 @@ src = open(R + 'espcex_build.py', encoding='utf-8').read()
 ns = {'__file__': R + 'espcex_build.py'}
 exec(src.split('\ndef gab(')[0], ns)  # ID, FILES
 ID, FILES = ns['ID'], ns['FILES']
-assert len(ID) == 2
+assert len(ID) == 8
 a = json.load(open(R + 'assets.json'))
 for k, i in ID.items():
     a[i] = hashlib.sha256(open(R + 'work/' + FILES[k] + '.png', 'rb').read()).hexdigest()[:6]
@@ -33,7 +33,7 @@ rep("setup: ids === null && (exam === 'ENEM' || exam === 'Fuvest' || exam === 'U
 rep("examTitle: exam === 'Unicamp' ?", "examTitle: exam === 'EsPCEx' ? 'EsPCEx ' + year + ': Prova de Matemática' : exam === 'Unicamp' ?")
 rep("examSource: exam === 'Unicamp' ?",
     "examSource: exam === 'EsPCEx' ? 'Fonte: EsPCEx (Exército Brasileiro), Concurso de Admissão ' + year + ', 2º dia, Prova de Matemática, Modelo D. Gabarito oficial definitivo. Resoluções do Prof. LEDÚ.' : exam === 'Unicamp' ?")
-rep("exam === 'Unicamp' ? [2027, 2026, 2025] :", "exam === 'Unicamp' ? [2027, 2026, 2025] : exam === 'EsPCEx' ? [2025] :")
+rep("exam === 'Unicamp' ? [2027, 2026, 2025] :", "exam === 'Unicamp' ? [2027, 2026, 2025] : exam === 'EsPCEx' ? [2025, 2024, 2023] :")
 rep("(q.exam === 'Fuvest' || q.exam === 'Unesp' || q.exam === 'Unicamp') ? undefined :", "(q.exam === 'Fuvest' || q.exam === 'Unesp' || q.exam === 'Unicamp' || q.exam === 'EsPCEx') ? undefined :")
 rep("({ Fuvest: 'f', Unesp: 'u', Unicamp: 'c' }[q.exam] || 'q')", "({ Fuvest: 'f', Unesp: 'u', Unicamp: 'c', EsPCEx: 'e' }[q.exam] || 'q')")
 open(p, 'w', encoding='utf-8').write(s)

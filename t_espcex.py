@@ -16,7 +16,7 @@ with sync_playwright() as p:
         pg.goto('http://127.0.0.1:8770/'); pg.locator('nav button', has_text='Questões e Simulados').click()
         pg.get_by_role('button', name='EsPCEx', exact=True).click()
         t = pg.inner_text('#app'); assert 'EsPCEx 2025' in t and 'Modelo D' in t, t[:400]
-        for year in (2025,):
+        for year in (2025, 2024, 2023):
             pg.get_by_role('button', name=str(year), exact=True).click()
             t = pg.inner_text('#app'); assert f'EsPCEx {year}' in t
             assert 'Gabarito oficial' in t
